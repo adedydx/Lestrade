@@ -1,5 +1,5 @@
 """
-Lestrade demo UI — MiniLM retrieval + Ollama chat.
+Lestrade demo UI — Hybrid SQL (Postgres) + MiniLM retrieval + Ollama chat.
 
 Run (from repo root, with [ui] extras and env set):
 
@@ -87,11 +87,20 @@ def _tickers_for_session(conn, trading_date, universe_group=None):
 
 
 st.title("Lestrade")
-st.caption("Form 4 insider filings · highs/lows universe · MiniLM retrieval · Ollama chat")
+st.caption("Form 4 insider filings · highs/lows universe · Hybrid SQL + MiniLM retrieval · Ollama chat")
 st.markdown(
-    '<p class="disclaimer">Research demo only — not investment advice. Answers are grounded in retrieved SEC Form 4 excerpts.</p>',
+    '<p class="disclaimer">Research demo only — not investment advice. Answers are grounded in SEC Form 4 records.</p>',
     unsafe_allow_html=True,
 )
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+if "history" not in st.session_state:
+    st.session_state.history = []
+if "prior_filters" not in st.session_state:
+    st.session_state.prior_filters = None
+if "prior_route" not in st.session_state:
+    st.session_state.prior_route = None
 
 with st.sidebar:
     st.header("Filters")
@@ -110,44 +119,82 @@ with st.sidebar:
     else:
         st.warning("Ollama not reachable at LESTRADE_OLLAMA_BASE_URL (default http://127.0.0.1:11434)")
 
+    route_label = st.selectbox(
+        "Query router",
+        ["Auto (Hybrid)", "SQL (Postgres)", "RAG (Vector)"],
+        index=0,
+        help="Auto routes numeric thresholds, counts, rankings, and date/universe queries to Postgres SQL, and fuzzy questions to MiniLM vector search.",
+    )
+    routing_mode = {"Auto (Hybrid)": "auto", "SQL (Postgres)": "sql", "RAG (Vector)": "rag"}[route_label]
+
     conn, dates, uni_err = _load_universe()
     trading_date: date | None = None
     ticker_choice = "(any)"
     group_choice = "(any)"
+    tickers: list[str] = []
     if uni_err:
-        st.info(f"Universe list unavailable (chat still works): {uni_err[:180]}")
+        st.info(f"Universe / SQL unavailable (RAG still works): {uni_err[:180]}")
     elif dates:
-        date_labels = [d.isoformat() for d in dates]
-        picked = st.selectbox("Universe session", date_labels, index=0)
-        trading_date = date.fromisoformat(picked)
+        date_labels = ["(all sessions)"] + [d.isoformat() for d in dates]
+        picked = st.selectbox("Universe session", date_labels, index=1)
+        if picked != "(all sessions)":
+            trading_date = date.fromisoformat(picked)
         group_choice = st.selectbox("List", ["(any)", "high", "low"], index=0)
         ug = None if group_choice == "(any)" else group_choice
-        rows = _tickers_for_session(conn, trading_date, universe_group=ug) if conn else []
-        tickers = sorted({t for t, _ in rows})
+        if trading_date is not None and conn is not None:
+            rows = _tickers_for_session(conn, trading_date, universe_group=ug)
+            tickers = sorted({t for t, _ in rows})
         ticker_choice = st.selectbox("Ticker", ["(any)"] + tickers, index=0)
     else:
         st.caption("No universe_snapshot rows yet.")
 
-    side = st.selectbox("Buy / sell", ["(any)", "A (acquire)", "D (dispose)"], index=0)
-    n_results = st.slider("Chunks to retrieve", 3, 12, 6)
+    side = st.selectbox(
+        "Transaction side / code",
+        [
+            "(any)",
+            "P (open-market buy)",
+            "S (open-market sell)",
+            "A (all acquisitions)",
+            "D (all dispositions)",
+        ],
+        index=0,
+    )
+    n_results = st.slider("Max rows / chunks", 3, 25, 10)
+
+    if st.session_state.prior_filters is not None:
+        active = st.session_state.prior_filters.active_summary()
+        if active:
+            st.caption(f"Follow-up state: `{active}`")
+
     if st.button("Clear chat"):
         st.session_state.messages = []
         st.session_state.history = []
-
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-if "history" not in st.session_state:
-    st.session_state.history = []
+        st.session_state.prior_filters = None
+        st.session_state.prior_route = None
 
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
+        if msg.get("route_caption"):
+            st.caption(msg["route_caption"])
         st.markdown(msg["content"])
+        if msg.get("sql_summary"):
+            s = msg["sql_summary"]
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Matching txns", f"{s['total_matching_rows']:,}")
+            c2.metric("Filings", f"{s['distinct_filings']:,}")
+            val = s.get("total_value")
+            c3.metric("Total value", f"${val:,.0f}" if val is not None else "N/A")
+        if msg.get("sql_rows"):
+            with st.expander(f"SQL rows ({len(msg['sql_rows'])})"):
+                st.dataframe(msg["sql_rows"], use_container_width=True, hide_index=True)
         if msg.get("sources"):
             with st.expander("Sources"):
                 for s in msg["sources"]:
                     st.markdown(s)
 
-prompt = st.chat_input("Ask about insider trades (e.g. CEO open-market purchases)")
+prompt = st.chat_input(
+    "Ask about insider trades (e.g. 'largest open-market buys over $1M' or 'CEO purchases')"
+)
 if prompt:
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
@@ -155,14 +202,24 @@ if prompt:
 
     ticker = None if ticker_choice == "(any)" else ticker_choice
     ug = None if group_choice == "(any)" else group_choice
+    tx_code = None
     ad = None
-    if side.startswith("A"):
+    if side.startswith("P "):
+        tx_code = "P"
+    elif side.startswith("S "):
+        tx_code = "S"
+    elif side.startswith("A "):
         ad = "A"
-    elif side.startswith("D"):
+    elif side.startswith("D "):
         ad = "D"
 
+    route_caption = ""
+    sql_summary_dict = None
+    sql_rows_display: list[dict] = []
+    sources: list[str] = []
+
     with st.chat_message("assistant"):
-        with st.spinner("Retrieving filings and asking Ollama…"):
+        with st.spinner("Routing query and asking Ollama…"):
             try:
                 from lestrade_rag.chat import answer_question
 
@@ -170,37 +227,88 @@ if prompt:
                     prompt,
                     ticker=ticker,
                     acquired_disposed=ad,
+                    transaction_code=tx_code,
                     universe_group=ug,
+                    trading_date=trading_date,
                     n_results=n_results,
                     ollama_model=ollama_model.strip() or None,
                     history=st.session_state.history,
+                    prior_filters=st.session_state.prior_filters,
+                    prior_route=st.session_state.prior_route,
+                    routing_mode=routing_mode,
+                    known_tickers=set(tickers) if tickers else None,
+                    conn=conn,
                 )
                 answer = result.answer
-                sources = []
-                for ch in result.chunks:
-                    meta = ch.metadata
-                    line = (
-                        f"- `{meta.get('accession_number')}` · "
-                        f"{meta.get('issuer_ticker')} · "
-                        f"{meta.get('insider_name') or 'insider'} · "
-                        f"code {meta.get('transaction_code')}"
-                    )
-                    if ch.edgar_url:
-                        line += f" · [EDGAR]({ch.edgar_url})"
-                    line += f"\n  _{ch.text[:220]}{'…' if len(ch.text) > 220 else ''}_"
-                    sources.append(line)
+                st.session_state.prior_filters = result.filters
+                st.session_state.prior_route = result.route
+
+                route_label_out = "SQL (Postgres)" if result.route == "sql" else "RAG (MiniLM)"
+                route_caption = (
+                    f"Route: **{route_label_out}** · {result.route_reason} · {result.latency_ms} ms"
+                )
+
+                if result.sql_result is not None:
+                    s = result.sql_result.summary
+                    sql_summary_dict = {
+                        "total_matching_rows": s.total_matching_rows,
+                        "distinct_filings": s.distinct_filings,
+                        "total_value": s.total_value,
+                    }
+                    sql_rows_display = [r.to_display_dict() for r in result.sql_result.rows]
+                    for r in result.sql_result.rows:
+                        val_s = f"${r.total_value:,.0f}" if r.total_value is not None else "N/A"
+                        line = (
+                            f"- `{r.accession_number}` · "
+                            f"{r.issuer_ticker or '?'} · "
+                            f"{r.insider_name or 'insider'} · "
+                            f"code {r.transaction_code or '?'} · {val_s}"
+                        )
+                        if r.edgar_url:
+                            line += f" · [EDGAR]({r.edgar_url})"
+                        sources.append(line)
+                else:
+                    for ch in result.chunks:
+                        meta = ch.metadata
+                        line = (
+                            f"- `{meta.get('accession_number')}` · "
+                            f"{meta.get('issuer_ticker')} · "
+                            f"{meta.get('insider_name') or 'insider'} · "
+                            f"code {meta.get('transaction_code')}"
+                        )
+                        if ch.edgar_url:
+                            line += f" · [EDGAR]({ch.edgar_url})"
+                        line += f"\n  _{ch.text[:220]}{'…' if len(ch.text) > 220 else ''}_"
+                        sources.append(line)
             except Exception as e:
                 answer = f"Error: {e}"
-                sources = []
 
+        if route_caption:
+            st.caption(route_caption)
         st.markdown(answer)
+        if sql_summary_dict:
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Matching txns", f"{sql_summary_dict['total_matching_rows']:,}")
+            c2.metric("Filings", f"{sql_summary_dict['distinct_filings']:,}")
+            val = sql_summary_dict.get("total_value")
+            c3.metric("Total value", f"${val:,.0f}" if val is not None else "N/A")
+        if sql_rows_display:
+            with st.expander(f"SQL rows ({len(sql_rows_display)})", expanded=True):
+                st.dataframe(sql_rows_display, use_container_width=True, hide_index=True)
         if sources:
-            with st.expander("Sources", expanded=True):
+            with st.expander("Sources", expanded=not bool(sql_rows_display)):
                 for s in sources:
                     st.markdown(s)
 
     st.session_state.messages.append(
-        {"role": "assistant", "content": answer, "sources": sources}
+        {
+            "role": "assistant",
+            "content": answer,
+            "route_caption": route_caption,
+            "sql_summary": sql_summary_dict,
+            "sql_rows": sql_rows_display,
+            "sources": sources,
+        }
     )
     st.session_state.history.append({"role": "user", "content": prompt})
     st.session_state.history.append({"role": "assistant", "content": answer})

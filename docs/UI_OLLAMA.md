@@ -56,9 +56,12 @@ Open the URL Streamlit prints (usually `http://localhost:8501`).
 
 ## What the UI does
 
-- Sidebar: universe session / highs-lows / ticker / buy-sell filters (from Postgres when configured)
-- Chat: MiniLM vector search → Ollama answers **only from retrieved Form 4 excerpts**
-- Sources: accession + EDGAR link when CIK is present
+- Sidebar: routing mode (`Auto (Hybrid)` / `SQL (Postgres)` / `RAG (Vector)`), universe session, highs/lows list, ticker, and buy/sell code filters
+- Hybrid router (`src/lestrade_rag/router.py`):
+  - **SQL path** (Postgres) for numeric thresholds (`over $1M`, `> 10,000 shares`), counts/totals/rankings (`top 5`, `largest`, `how many`), exhaustive listings (`all buys`, `latest filings`), explicit date windows, and `high`/`low` universe membership
+  - **RAG path** (MiniLM + Chroma) for fuzzy or narrative questions (and as an automatic fallback if Postgres is unreachable)
+  - **Follow-ups**: merges refinements like `"only buys"` or `"over $500k"` onto the previous turn's filters
+- Sources: exact Postgres summary/rows table (SQL route) or retrieved Form 4 chunks (RAG route), with accession + EDGAR links
 
 ## Embed DAG without Voyage
 
