@@ -31,10 +31,14 @@ def _build_where(
     ticker: str | None,
     acquired_disposed: str | None,
     universe_group: str | None,
+    transaction_code: str | None = None,
+    is_amendment: bool | None = None,
 ) -> dict[str, Any] | None:
     clauses: list[dict[str, Any]] = []
     if ticker:
         clauses.append({"issuer_ticker": ticker.strip().upper()})
+    if transaction_code:
+        clauses.append({"transaction_code": transaction_code.strip().upper()})
     if acquired_disposed:
         code = acquired_disposed.strip().upper()
         if code in ("P", "A", "D", "S"):
@@ -46,6 +50,8 @@ def _build_where(
             clauses.append({"acquired_disposed_code": code})
     if universe_group in ("high", "low"):
         clauses.append({"universe_group": universe_group})
+    if is_amendment is not None:
+        clauses.append({"is_amendment": bool(is_amendment)})
     if not clauses:
         return None
     if len(clauses) == 1:
@@ -59,6 +65,8 @@ def retrieve(
     ticker: str | None = None,
     acquired_disposed: str | None = None,
     universe_group: str | None = None,
+    transaction_code: str | None = None,
+    is_amendment: bool | None = None,
     n_results: int | None = None,
     model_id: str | None = None,
     persist_directory: str | None = None,
@@ -82,6 +90,8 @@ def retrieve(
         ticker=ticker,
         acquired_disposed=acquired_disposed,
         universe_group=universe_group,
+        transaction_code=transaction_code,
+        is_amendment=is_amendment,
     )
     k = n_results if n_results is not None else default_n_results()
     raw = store.query(qvec, n_results=k, where=where)
