@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from lestrade_rag.ollama_client import chat as ollama_chat
+from lestrade_rag.llm_client import chat as llm_chat
 from lestrade_rag.retrieve import RetrievedChunk, retrieve
 from lestrade_rag.router import (
     QueryFilters,
@@ -116,6 +116,7 @@ def _answer_via_rag(
     ollama_model: str | None,
     history: list[dict[str, str]] | None,
     t0: float,
+    conn: Any | None = None,
 ) -> RagAnswer:
     chunks = retrieve(
         question,
@@ -125,6 +126,7 @@ def _answer_via_rag(
         transaction_code=filters.transaction_code,
         is_amendment=filters.is_amendment,
         n_results=n_results,
+        conn=conn,
     )
     context = _format_context(chunks)
     user_block = (
@@ -157,7 +159,7 @@ def _answer_via_rag(
             latency_ms=elapsed,
         )
 
-    text = ollama_chat(messages, model=ollama_model)
+    text = llm_chat(messages, model=ollama_model)
     elapsed = int((time.monotonic() - t0) * 1000)
     log.info(
         "rag_query route=rag reason=%r filters=%s hits=%s model=%s latency_ms=%s",
@@ -280,7 +282,7 @@ def answer_question(
             messages.extend(history[-6:])
         messages.append({"role": "user", "content": user_block})
 
-        text = ollama_chat(messages, model=ollama_model)
+        text = llm_chat(messages, model=ollama_model)
         elapsed = int((time.monotonic() - t0) * 1000)
         log.info(
             "rag_query route=sql reason=%r filters=%s total_rows=%s returned=%s model=%s latency_ms=%s",
@@ -309,4 +311,5 @@ def answer_question(
         ollama_model=ollama_model,
         history=history,
         t0=t0,
+        conn=conn,
     )

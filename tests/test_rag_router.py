@@ -283,7 +283,7 @@ def test_answer_question_sql_route() -> None:
         )
     ]
     conn = _FakeConn(summary_row, detail_rows)
-    with patch("lestrade_rag.chat.ollama_chat", return_value="Jane Doe bought $2M (0001234567-26-000001)."):
+    with patch("lestrade_rag.chat.llm_chat", return_value="Jane Doe bought $2M (0001234567-26-000001)."):
         ans = answer_question("top 5 buys over $1M", conn=conn)
     assert ans.route == "sql"
     assert ans.sql_result is not None
@@ -308,7 +308,7 @@ def test_answer_question_sql_falls_back_to_rag_on_db_error() -> None:
     with (
         patch("lestrade_rag.universe_ui.connect", side_effect=RuntimeError("db down")),
         patch("lestrade_rag.chat.retrieve", return_value=[fake_chunk]),
-        patch("lestrade_rag.chat.ollama_chat", return_value="Fallback answer (0001234567-26-000001)."),
+        patch("lestrade_rag.chat.llm_chat", return_value="Fallback answer (0001234567-26-000001)."),
     ):
         ans = answer_question("top 5 buys over $1M")
     assert ans.route == "rag"

@@ -9,6 +9,7 @@ dist/
 build/
 .env
 .env.*
+.streamlit/secrets.toml
 barchart_report_files/
 data/chroma/
 data/
