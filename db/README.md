@@ -12,6 +12,7 @@
 | 6 | `migrations/006_universe_company_profile.sql` | Phase 2 issuer profile per session (`universe_company_profile`) |
 | 7 | `migrations/007_issuer_sec_profile.sql` | Phase 2 canonical issuer metadata from SEC submissions (`issuer_sec_profile`) |
 | 8 | `migrations/008_embedding_index_state.sql` | Phase 3 embedding bookkeeping (`embedding_index_state`) |
+| 9 | `migrations/009_pgvector_embeddings.sql` | Phase 5 `pgvector` embeddings table (`form4_transaction_embedding`) for cloud UI deploy |
 
 Example:
 
@@ -24,6 +25,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/005_phase2_market_enric
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/006_universe_company_profile.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/007_issuer_sec_profile.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/008_embedding_index_state.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/009_pgvector_embeddings.sql
 ```
 
 Logical field definitions and ingest behavior are documented in **`docs/DATA_CONTRACT.md`**.

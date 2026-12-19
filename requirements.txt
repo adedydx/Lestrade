@@ -1,0 +1,6 @@
+# Lean runtime requirements for Streamlit Community Cloud (`app/streamlit_app.py`).
+# Local Airflow / Chroma / enrichment deps remain in `pyproject.toml`.
+streamlit>=1.32.0
+psycopg2-binary>=2.9.9
+sentence-transformers>=3.0.0
+requests>=2.31.0
