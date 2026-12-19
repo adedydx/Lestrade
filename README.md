@@ -16,7 +16,8 @@ The intended **web application** showcases **browseable highs and lows** ticker 
 | [docs/PHASE1_RUNBOOK.md](docs/PHASE1_RUNBOOK.md) | DAG order, env vars, monitoring SQL, validation checklist, and incident notes |
 | [docs/PHASE2_DATA.md](docs/PHASE2_DATA.md) | Phase 2 enrichment tables: field → source (Stooq, yfinance) |
 | [docs/PHASE3_ARCHITECTURE.md](docs/PHASE3_ARCHITECTURE.md) | Phase 3 embeddings: dual models, Chroma, scope, metadata rules |
-| [docs/UI_OLLAMA.md](docs/UI_OLLAMA.md) | Phase 4/5 demo: MiniLM retrieval + Ollama chat + Streamlit |
+| [docs/UI_OLLAMA.md](docs/UI_OLLAMA.md) | Phase 4/5 demo: Hybrid SQL + MiniLM retrieval + Ollama chat + Streamlit |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Phase 5 cloud deployment: Streamlit Community Cloud + Supabase `pgvector` + cloud LLM |
 
 ## Run the chat UI (MiniLM + Ollama, no Voyage)
 

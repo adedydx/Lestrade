@@ -1,13 +1,18 @@
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
-from lestrade_embed.chroma_store import ChromaTransactionStore
 from lestrade_embed.config import get_model_spec
 from lestrade_rag.citations import accession_to_edgar_index_url
-from lestrade_rag.config import embed_model_id, n_results as default_n_results
+from lestrade_rag.config import (
+    embed_model_id,
+    n_results as default_n_results,
+    vector_backend as configured_vector_backend,
+)
 
 
 @lru_cache(maxsize=1)
@@ -59,6 +64,22 @@ def _build_where(
     return {"$and": clauses}
 
 
+def resolve_vector_backend(
+    *,
+    backend: str | None = None,
+    persist_directory: str | None = None,
+) -> str:
+    """Resolve effective vector backend: ``"chroma"`` or ``"pgvector"``."""
+    choice = (backend or configured_vector_backend()).strip().lower()
+    if choice in ("chroma", "pgvector"):
+        return choice
+    # auto: prefer local Chroma when directory exists on disk, else pgvector.
+    chroma_dir = (persist_directory or os.environ.get("LESTRADE_CHROMA_PERSIST_DIR") or "").strip()
+    if chroma_dir and Path(chroma_dir).is_dir():
+        return "chroma"
+    return "pgvector"
+
+
 def retrieve(
     question: str,
     *,
@@ -70,8 +91,10 @@ def retrieve(
     n_results: int | None = None,
     model_id: str | None = None,
     persist_directory: str | None = None,
+    backend: str | None = None,
+    conn: Any | None = None,
 ) -> list[RetrievedChunk]:
-    """Embed ``question`` with MiniLM and query the Chroma collection."""
+    """Embed ``question`` with MiniLM and query either Chroma (local) or pgvector (Supabase)."""
     q = (question or "").strip()
     if not q:
         return []
@@ -85,6 +108,54 @@ def retrieve(
 
     model = _minilm_model(spec.model_id)
     qvec = model.encode([q], normalize_embeddings=True)[0].tolist()
+    k = n_results if n_results is not None else default_n_results()
+
+    effective_backend = resolve_vector_backend(
+        backend=backend,
+        persist_directory=persist_directory,
+    )
+
+    if effective_backend == "pgvector":
+        from lestrade_rag.pgvector_store import query_pgvector
+
+        owned_conn = None
+        active_conn = conn
+        try:
+            if active_conn is None:
+                from lestrade_rag.universe_ui import connect
+
+                owned_conn = connect()
+                active_conn = owned_conn
+            rows = query_pgvector(
+                active_conn,
+                qvec,
+                model_id=spec.model_id,
+                ticker=ticker,
+                acquired_disposed=acquired_disposed,
+                universe_group=universe_group,
+                transaction_code=transaction_code,
+                is_amendment=is_amendment,
+                n_results=k,
+            )
+        finally:
+            if owned_conn is not None:
+                try:
+                    owned_conn.close()
+                except Exception:
+                    pass
+        return [
+            RetrievedChunk(
+                chunk_id=r["chunk_id"],
+                text=r["text"],
+                distance=r["distance"],
+                metadata=r["metadata"],
+                edgar_url=r["edgar_url"],
+            )
+            for r in rows
+        ]
+
+    from lestrade_embed.chroma_store import ChromaTransactionStore
+
     store = ChromaTransactionStore(spec, persist_directory=persist_directory)
     where = _build_where(
         ticker=ticker,
@@ -93,7 +164,6 @@ def retrieve(
         transaction_code=transaction_code,
         is_amendment=is_amendment,
     )
-    k = n_results if n_results is not None else default_n_results()
     raw = store.query(qvec, n_results=k, where=where)
 
     docs = (raw.get("documents") or [[]])[0]
