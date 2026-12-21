@@ -55,9 +55,9 @@ In Airflow UI:
 
 ### Create tables
 
-Apply SQL migrations in **`db/migrations/`** in order (see **`db/README.md`**) against your Supabase (or other Postgres) before running the DAGs.
+Apply SQL migrations in **`db/migrations/`** in order (see **`db/README.md`**) against your Supabase (or other Postgres) before running the DAGs. Full stack: **`001`–`009`**. The Supabase project must be **active**.
 
-For **Phase 2** enrichment (Stooq prices, Yahoo issuer profiles, **SEC `issuer_sec_profile`**), see **`docs/PHASE2_DATA.md`**. Apply migrations through **`007_issuer_sec_profile.sql`** after **`006`** if you use `enrich_issuer_sec_profile`.
+For **Phase 2** enrichment (Stooq prices, Yahoo issuer profiles, **SEC `issuer_sec_profile`**), see **`docs/PHASE2_DATA.md`**. Apply migrations through **`007_issuer_sec_profile.sql`** after **`006`** if you use `enrich_issuer_sec_profile`. Embeddings need **`008`**. Cloud MiniLM search needs **`009`**.
 
 ### Operations and monitoring
 

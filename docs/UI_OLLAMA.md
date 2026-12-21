@@ -2,6 +2,8 @@
 
 Low-cost Phase 4/5 path: **retrieve with MiniLM**, **answer with local Ollama**. Voyage is not required.
 
+SQL answers, the universe sidebar, and **Browse Highs & Lows** need a live Supabase database. MiniLM RAG can still run from `./data/chroma` when Postgres is paused.
+
 ## Prerequisites
 
 1. **MiniLM index** already built (`embed_form4_transactions` / `embed_minilm` succeeded).
@@ -56,20 +58,26 @@ Open the URL Streamlit prints (usually `http://localhost:8501`).
 
 ## What the UI does
 
-- Sidebar: routing mode (`Auto (Hybrid)` / `SQL (Postgres)` / `RAG (Vector)`), universe session, highs/lows list, ticker, and buy/sell code filters
+- Tabs: **Chat & Research** and **Browse Highs & Lows** (pick a ticker, then ask in chat)
+- Sidebar: routing mode (`Auto (Hybrid)` / `SQL (Postgres)` / `RAG (Vector)`), universe session, highs/lows list, ticker, buy/sell code, person/insider name, and optional transaction/filing date window. Session membership scopes both SQL and RAG.
 - Hybrid router (`src/lestrade_rag/router.py`):
   - **SQL path** (Postgres) for numeric thresholds (`over $1M`, `> 10,000 shares`), counts/totals/rankings (`top 5`, `largest`, `how many`), exhaustive listings (`all buys`, `latest filings`), explicit date windows, and `high`/`low` universe membership
-  - **RAG path** (MiniLM + Chroma) for fuzzy or narrative questions (and as an automatic fallback if Postgres is unreachable)
+  - **RAG path** (MiniLM + Chroma locally, or pgvector when `LESTRADE_VECTOR_BACKEND=pgvector`) for fuzzy or narrative questions (and as an automatic fallback if Postgres is unreachable)
   - **Follow-ups**: merges refinements like `"only buys"` or `"over $500k"` onto the previous turn's filters
 - Sources: exact Postgres summary/rows table (SQL route) or retrieved Form 4 chunks (RAG route), with accession + EDGAR links
+- Optional hardening: `LESTRADE_APP_PASSWORD`, `LESTRADE_MAX_QUERIES_PER_SESSION`
+
+Cloud deploy (pgvector + Groq): **[DEPLOY.md](./DEPLOY.md)**.
 
 ## Embed DAG without Voyage
 
-Default (after this change): set `LESTRADE_EMBED_SKIP_VOYAGE=1` (or leave unset — DAG defaults to skipping Voyage). To run Voyage again:
+Default: `LESTRADE_EMBED_SKIP_VOYAGE=1` (unset also skips Voyage). To run Voyage:
 
 ```bash
 LESTRADE_EMBED_SKIP_VOYAGE=0
 ```
+
+SQL summaries must be prose grounded in the Postgres table. If the local model emits SQL or inverts buy/sell, the UI falls back to a deterministic summary of the query result.
 
 ## Smoke retrieval (no LLM)
 

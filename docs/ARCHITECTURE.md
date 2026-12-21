@@ -2,6 +2,8 @@
 
 This document describes the end-to-end system for ingesting SEC Form 4 filings for a **covered universe** of issuers, enriching them, indexing them for semantic search, and answering natural-language questions with grounded citations.
 
+**Implemented stack (this repo):** Docker Airflow + **Supabase Postgres**, **MiniLM** embeddings, **Chroma** locally / **pgvector** in the cloud, hybrid **SQL + RAG**, **Ollama** locally / **OpenAI-compatible** cloud LLM (Groq by default), **Streamlit** UI.
+
 ---
 
 ## 1. Goals and scope
@@ -11,10 +13,10 @@ This document describes the end-to-end system for ingesting SEC Form 4 filings f
 - **Enrich** with market and issuer context (prices, sector, market cap) for analytics and LLM grounding.
 - **Index** transaction-level text for semantic retrieval with strong metadata for filtering.
 - **Query** via a hybrid layer: **SQL** for precise/numeric questions, **RAG** for fuzzy or narrative questions, with **citations** to filings.
-- **Present** a portfolio-friendly UI (Streamlit) with filters and conversational follow-ups. The intended landing experience emphasizes **browseable highs and lows** from the coverage list so users can pick a ticker and ask grounded **natural‑language questions**—combining **market‑structure signals** (new highs/lows) with **insider activity** as a research aid (not advisory).
+- **Present** a portfolio-friendly UI (Streamlit) with filters and conversational follow-ups. The landing experience emphasizes **browseable highs and lows** from the coverage list so users can pick a ticker and ask grounded **natural-language questions**—combining **market-structure signals** (new highs/lows) with **insider activity** as a research aid (not advisory).
 
 **Scope update (universe-driven ingest):**
-- We ingest only issuers whose tickers are in the daily **covered universe**: stocks that cleared a **3‑month new high** or **3‑month new low** on **US exchanges**, for the stamped session (**all names** in those Barchart downloads for ``LESTRADE_UNIVERSE_TRADING_DATE``).
+- We ingest only issuers whose tickers are in the daily **covered universe**: stocks that cleared a **3-month new high** or **3-month new low** on **US exchanges**, for the stamped session (**all names** in those Barchart downloads for `LESTRADE_UNIVERSE_TRADING_DATE`).
 - The universe is refreshed from paired **Barchart CSV exports** (filename date suffix aligned to the stamp), then persisted in Postgres for auditability.
 - Incremental ingest checks for new filings only for issuers in that universe (no market-wide daily index crawl).
 
@@ -47,34 +49,34 @@ This document describes the end-to-end system for ingesting SEC Form 4 filings f
                              ▼
 ┌──────────────────────────────────────────────────────────────┐
 │ Phase 2 — Enrichment (Airflow, async from core ingest)        │
-│  Price cache (yfinance) ±30d around filing date               │
-│  Issuer metadata: CIK↔ticker (SEC), sector/SIC/cap (defined   │
-│  sources: yfinance / SIC mapping / optional paid API)          │
+│  Price cache (Stooq) + session returns / volatility           │
+│  Issuer metadata: Yahoo session profile; SEC SIC / name       │
 └────────────────────────────┬─────────────────────────────────┘
                              │
               ┌──────────────┴──────────────┐
               ▼                             ▼
 ┌─────────────────────────┐     ┌─────────────────────────────┐
-│ Postgres                │     │ Phase 3 — Embedding          │
-│  filings, transactions, │     │  Template text → embed       │
-│  prices, profiles,      │────▶│  Upsert Chroma / Pinecone    │
-│  enrichment features    │     │  + metadata for filters      │
+│ Postgres (Supabase)     │     │ Phase 3 — Embedding          │
+│  filings, transactions, │     │  Template text → MiniLM 384  │
+│  prices, profiles,      │────▶│  Local: Chroma               │
+│  embedding_index_state  │     │  Cloud: pgvector (sync)      │
 └────────────┬────────────┘     └──────────────┬──────────────┘
              │                                │
              └────────────┬───────────────────┘
                           ▼
 ┌──────────────────────────────────────────────────────────────┐
-│ Phase 4 — RAG / Query Layer                                    │
-│  Router: SQL tool vs semantic retrieval                        │
-│  Metadata filter → vector search → LLM (GPT-4o / Claude)      │
-│  Session state (filters + entities) for follow-ups             │
+│ Phase 4 — Hybrid query layer                                  │
+│  Router: SQL (Postgres) vs MiniLM retrieval                    │
+│  Metadata filter → vector search → Ollama / Groq              │
+│  Session filters for follow-ups                               │
 │  System prompt: cite accession, dates, amounts, buy/sell     │
 └────────────────────────────┬─────────────────────────────────┘
                              ▼
 ┌──────────────────────────────────────────────────────────────┐
 │ Phase 5 — UI + Deployment                                      │
-│  Streamlit: filters + chat + sources                           │
-│  Hosted: Streamlit Cloud / ECS / Render + managed Postgres     │
+│  Streamlit: browse highs/lows + chat + sources                 │
+│  Local: Ollama + Chroma                                        │
+│  Cloud target: Streamlit Community Cloud + pgvector + Groq     │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -84,13 +86,13 @@ This document describes the end-to-end system for ingesting SEC Form 4 filings f
 
 | Layer | Grain | Primary key / idempotency |
 |-------|--------|---------------------------|
-| Raw filing | One row per accession (or document) | `accession_number`, `content_sha256` |
+| Raw filing | One row per accession | `accession_number`, `content_sha256` |
 | Parsed filing | One row per filing | `accession_number` |
-| Transactions | One row per non-derivative / derivative line (policy TBD) | `accession_number` + `transaction_index` |
-| Daily prices | One row per symbol per trading day | `(symbol, date)` or `(cik, date)` per policy |
-| Vectors | One vector per embedded chunk (default: per transaction line) | Stable ID derived from accession + transaction index |
+| Transactions | One row per non-derivative or derivative line | `accession_number` + `transaction_index` |
+| Daily prices | One row per symbol per trading day | `(ticker, price_date)` |
+| Vectors | One vector per `form4_transaction` row | `{accession_number}:{transaction_index}` |
 
-**Amendments (Form 4/A):** Policy must state whether amended filings **replace** prior parsed rows and vectors (recommended: upsert same IDs).
+**Amendments (Form 4/A):** each accession is its own filing row. Vectors use the same stable IDs and upsert on re-embed. See **[DATA_CONTRACT.md](./DATA_CONTRACT.md)** §3.
 
 ---
 
@@ -99,48 +101,67 @@ This document describes the end-to-end system for ingesting SEC Form 4 filings f
 | System | Role | Constraints |
 |--------|------|-------------|
 | SEC EDGAR | Source of Form 4 XML | Rate limits (~10 req/s), required descriptive `User-Agent` with contact |
-**Operational note (SEC Archives blocks):** This project avoids a market-wide “daily index” crawl as a hard dependency; the incremental ingest is universe-driven (CIK-scoped) and therefore remains viable even when `www.sec.gov/Archives` daily index endpoints return 403 for certain networks.
-| Postgres | System of record | Backups, migrations, indexes for filter-heavy queries |
-| yfinance (or successor) | OHLCV + some issuer stats | Unofficial; rate limits; cache aggressively |
-| OpenAI (or local model) | Embeddings + chat | Cost, latency, data residency |
-| Chroma / Pinecone | Vector index | Dimension tied to embedding model; metadata size limits (Pinecone) |
-| Airflow | Orchestration | MWAA / self-hosted / Composer (if GCP) |
+| Postgres (Supabase) | System of record | Migrations, indexes for filter-heavy queries; IPv4 add-on or session pooler for hosts without IPv6 |
+| Barchart CSV | Daily highs/lows universe | Filename date suffix must match `LESTRADE_UNIVERSE_TRADING_DATE` |
+| Stooq | Daily OHLCV cache | Unofficial CSV; bot/captcha blocking has left price backfill incomplete |
+| yfinance | Session issuer profile (sector, cap) | Unofficial; throttle via `LESTRADE_YFINANCE_SLEEP_S` |
+| MiniLM (`all-MiniLM-L6-v2`) | Local 384-d embeddings | Same model at index and query time |
+| Chroma | Local vector index | Persist dir `./data/chroma` (Compose bind-mount) |
+| pgvector | Cloud vector index | Table `form4_transaction_embedding`; copy from Chroma with `scripts/sync_chroma_to_pgvector.py` |
+| Ollama / Groq | Chat LLM | Local `llama3.2`; cloud OpenAI-compatible `/chat/completions` |
+| Airflow (Docker) | Orchestration | Connection id `lestrade_rds` |
+
+**Operational note (SEC Archives blocks):** Incremental ingest is universe-driven (CIK-scoped) and remains viable when `www.sec.gov/Archives` daily index endpoints return 403 for certain networks.
 
 ---
 
 ## 5. Hybrid query model (Phase 4)
 
-- **Structured path:** Questions with clear filters and numeric thresholds (e.g., “&gt; $1M”, date ranges, ticker) → **SQL** against Postgres for completeness and accuracy; LLM may **summarize** the result set.
-- **Semantic path:** Vague or narrative questions → **metadata filter** (ticker, date, person, P/S) then **vector search**; LLM answers **only** from retrieved chunks (plus optional structured tool results).
-- **Session state:** Follow-ups (“only the buys”) update **structured filters** and re-run retrieval, not only chat memory.
+Implemented in `src/lestrade_rag/` (`router.py`, `sql_query.py`, `retrieve.py`, `chat.py`).
+
+- **Structured path:** Questions with clear filters and numeric thresholds (e.g., “> $1M”, date ranges, counts, rankings, ticker) → **SQL** against Postgres; the LLM summarizes **only** the returned table and totals.
+- **Semantic path:** Vague or narrative questions → **metadata filter** then MiniLM **vector search** (Chroma or pgvector); the LLM answers **only** from retrieved chunks.
+- **Router:** rule-based (`auto` / `sql` / `rag`). If SQL is unreachable in `auto` mode, the turn falls back to RAG.
+- **Current RAG metadata filters:** ticker, transaction code / buy-sell, universe group (`high`/`low`), Form 4/A flag.
+- **Current SQL filters:** the RAG set plus universe session date, dollar/share thresholds, date windows, insider title, and insider name when present on the filter object.
+- **Session state:** Follow-ups (“only the buys”, “over $500k”) merge into structured filters and re-query. Short chat history is passed to the LLM.
+
+System prompts require accession citations, distinguish filing date vs transaction date, and state that the app is not investment advice.
 
 ---
 
 ## 6. Security and operations
 
-- Secrets (DB, API keys) in environment or cloud secret manager; never committed.
-- Public demos: protect UI (password, allowlist) to avoid API abuse.
-- Logging: discovery counts, parse failures, enrichment status, retrieval filters, and latency for debugging.
-- Compliance posture: EDGAR attribution; no investment advice; define data retention and terms of use for any public deployment.
+- Secrets (DB URI, API keys, Airflow passwords) live in local `.env` or Streamlit Cloud secrets; they are never committed. Templates: `docker/airflow/airflow.env.example`, `.streamlit/secrets.toml.example`.
+- Public demos: set `LESTRADE_APP_PASSWORD`; `LESTRADE_MAX_QUERIES_PER_SESSION` caps LLM calls per browser session.
+- Postgres tables enable **RLS** with no anon policies; Airflow and Streamlit connect as the database role.
+- Logging: discovery counts, parse failures, enrichment status, retrieval filters, route, and latency.
+- Compliance posture: EDGAR attribution; no investment advice.
 
 ---
 
-## 7. Technology choices (summary)
+## 7. Technology choices (implemented)
 
-| Component | Recommended default | Alternatives |
-|-----------|---------------------|--------------|
-| Database | AWS RDS PostgreSQL | Neon, Supabase, Cloud SQL |
-| Orchestration | AWS MWAA | Airflow on EC2/Docker, Prefect, Dagster |
-| Embeddings | `text-embedding-3-small` | `all-MiniLM-L6-v2` (local; separate index dimension) |
-| Vector DB (dev) | Chroma | — |
-| Vector DB (demo/prod) | Pinecone | Qdrant, pgvector |
-| RAG framework | LangChain (LCEL) | LlamaIndex, thin custom pipeline |
-| LLM | GPT-4o or Claude API | — |
+| Component | Implemented now | Later options |
+|-----------|-----------------|---------------|
+| Database | Supabase PostgreSQL | AWS RDS, Neon, Cloud SQL |
+| Orchestration | Airflow 2.10 on Docker Compose | AWS MWAA, Prefect, Dagster |
+| Embeddings | `all-MiniLM-L6-v2` (384-d) | Voyage Finance 2 (optional, skipped by default), `text-embedding-3-small` |
+| Vector DB (local) | Chroma (`./data/chroma`) | — |
+| Vector DB (cloud) | Supabase `pgvector` | Pinecone, Qdrant |
+| Query layer | Thin custom Python router (SQL + RAG) | LangChain, LlamaIndex |
+| LLM (local) | Ollama `llama3.2` | Other local models |
+| LLM (cloud) | Groq `llama-3.3-70b-versatile` (OpenAI-compat) | OpenAI, Gemini, OpenRouter |
 | UI | Streamlit | FastAPI + frontend later |
 
 ---
 
 ## 8. Related documents
 
-- **[PHASES.md](./PHASES.md)** — Step-by-step work per phase, deliverables, and sequencing.
-- **[DATA_CONTRACT.md](./DATA_CONTRACT.md)** — Phase 1 grain, Postgres tables, field rules, and resilient EDGAR + MWAA + RDS access.
+- **[PHASES.md](./PHASES.md)** — Phase status, remaining work, and sequencing.
+- **[DATA_CONTRACT.md](./DATA_CONTRACT.md)** — Phase 1 grain, Postgres tables, field rules, and EDGAR access.
+- **[PHASE2_DATA.md](./PHASE2_DATA.md)** — Enrichment field → source.
+- **[PHASE3_ARCHITECTURE.md](./PHASE3_ARCHITECTURE.md)** — Embeddings, Chroma, metadata Option 3.
+- **[UI_OLLAMA.md](./UI_OLLAMA.md)** — Local Streamlit demo.
+- **[DEPLOY.md](./DEPLOY.md)** — Streamlit Community Cloud + pgvector.
+- **[PHASE1_RUNBOOK.md](./PHASE1_RUNBOOK.md)** — DAG order, env vars, validation.

@@ -223,6 +223,9 @@ with st.sidebar:
     ticker_choice = "(any)"
     group_choice = "(any)"
     tickers: list[str] = []
+    insider_name = ""
+    start_date: date | None = None
+    end_date: date | None = None
 
     if uni_err:
         st.info(f"Postgres unavailable (local RAG fallback still works): {uni_err[:160]}")
@@ -255,6 +258,24 @@ with st.sidebar:
         ],
         index=0,
     )
+    insider_name = st.text_input(
+        "Person / insider",
+        value="",
+        help="Substring match on the Form 4 reporting owner name. Applies to SQL and RAG.",
+    )
+    use_date_window = st.checkbox(
+        "Filter by transaction / filing date",
+        value=False,
+        help="Inclusive window on transaction date, falling back to filing date.",
+    )
+    if use_date_window:
+        d1, d2 = st.columns(2)
+        with d1:
+            start_date = st.date_input("Start date", value=date(2026, 1, 1))
+        with d2:
+            end_date = st.date_input("End date", value=date.today())
+        if start_date and end_date and start_date > end_date:
+            st.warning("Start date is after end date; swap the window or clear it.")
     n_results = st.slider("Max rows / chunks", 3, 25, 10)
 
     if st.session_state.prior_filters is not None:
@@ -413,6 +434,9 @@ with tab_chat:
                         transaction_code=tx_code,
                         universe_group=ug,
                         trading_date=trading_date,
+                        insider_name=insider_name.strip() or None,
+                        start_date=start_date,
+                        end_date=end_date,
                         n_results=n_results,
                         ollama_model=model_name.strip() or None,
                         history=st.session_state.history,

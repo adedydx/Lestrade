@@ -6,7 +6,12 @@ from unittest.mock import patch
 
 import pytest
 
-from lestrade_rag.chat import answer_question
+from lestrade_rag.chat import (
+    answer_question,
+    fallback_sql_answer,
+    looks_like_sql_dump,
+    sql_answer_conflicts_with_rows,
+)
 from lestrade_rag.retrieve import RetrievedChunk, _build_where
 from lestrade_rag.router import (
     QueryFilters,
@@ -289,6 +294,156 @@ def test_answer_question_sql_route() -> None:
     assert ans.sql_result is not None
     assert ans.sql_result.summary.total_matching_rows == 1
     assert "0001234567-26-000001" in ans.answer
+    assert ans.accessions == ["0001234567-26-000001"]
+    assert ans.filters is not None
+    assert ans.latency_ms >= 0
+
+
+def test_sql_summarizer_fallback_when_llm_emits_sql() -> None:
+    summary_row = (1, 1, 1, 1, Decimal("1000"), Decimal("2000000"), date(2026, 6, 12), date(2026, 6, 12))
+    detail_rows = [
+        (
+            "0001234567-26-000001",
+            0,
+            "4",
+            False,
+            date(2026, 6, 13),
+            "0000320193",
+            "Apple Inc",
+            "AAPL",
+            "Jane Doe",
+            "CEO",
+            "nonDerivative",
+            "Common Stock",
+            date(2026, 6, 12),
+            "P",
+            "A",
+            Decimal("1000"),
+            Decimal("2000"),
+            Decimal("2000000"),
+            "D",
+        )
+    ]
+    conn = _FakeConn(summary_row, detail_rows)
+    dump = "SELECT * FROM matching_transactions ORDER BY value_desc LIMIT 5;"
+    assert looks_like_sql_dump(dump)
+    with patch("lestrade_rag.chat.llm_chat", return_value=dump):
+        ans = answer_question("top 5 buys over $1M", conn=conn)
+    assert ans.route == "sql"
+    assert not looks_like_sql_dump(ans.answer)
+    assert "Postgres matched 1 transactions" in ans.answer
+    assert "0001234567-26-000001" in ans.answer
+    assert fallback_sql_answer(ans.sql_result).startswith("Postgres matched")
+
+
+def test_sql_answer_conflicts_when_buys_are_called_sales() -> None:
+    summary_row = (1, 1, 1, 1, Decimal("1000"), Decimal("2000000"), date(2026, 6, 12), date(2026, 6, 12))
+    detail_rows = [
+        (
+            "0001234567-26-000001",
+            0,
+            "4",
+            False,
+            date(2026, 6, 13),
+            "0000320193",
+            "Apple Inc",
+            "AAPL",
+            "Jane Doe",
+            "CEO",
+            "nonDerivative",
+            "Common Stock",
+            date(2026, 6, 12),
+            "P",
+            "A",
+            Decimal("1000"),
+            Decimal("2000"),
+            Decimal("2000000"),
+            "D",
+        )
+    ]
+    conn = _FakeConn(summary_row, detail_rows)
+    inverted = "These transactions are related to the sale of its stock."
+    with patch("lestrade_rag.chat.llm_chat", return_value=inverted):
+        ans = answer_question("top 5 buys over $1M", conn=conn)
+    assert ans.sql_result is not None
+    assert sql_answer_conflicts_with_rows(inverted, ans.sql_result)
+    assert "Postgres matched 1 transactions" in ans.answer
+    assert "sale of its stock" not in ans.answer.lower()
+
+
+def test_sql_answer_conflicts_when_top_row_is_omitted() -> None:
+    summary_row = (1, 1, 1, 1, Decimal("1000"), Decimal("2000000"), date(2026, 6, 12), date(2026, 6, 12))
+    detail_rows = [
+        (
+            "0001234567-26-000001",
+            0,
+            "4",
+            False,
+            date(2026, 6, 13),
+            "0000320193",
+            "Apple Inc",
+            "AAPL",
+            "Jane Doe",
+            "CEO",
+            "nonDerivative",
+            "Common Stock",
+            date(2026, 6, 12),
+            "P",
+            "A",
+            Decimal("1000"),
+            Decimal("2000"),
+            Decimal("2000000"),
+            "D",
+        )
+    ]
+    conn = _FakeConn(summary_row, detail_rows)
+    omitted = "The largest purchase was by someone at another company."
+    with patch("lestrade_rag.chat.llm_chat", return_value=omitted):
+        ans = answer_question("top 5 buys over $1M", conn=conn)
+    assert ans.sql_result is not None
+    assert sql_answer_conflicts_with_rows(omitted, ans.sql_result)
+    assert "AAPL" in ans.answer
+    assert "0001234567-26-000001" in ans.answer
+
+
+def test_answer_question_rag_scopes_to_session_tickers() -> None:
+    fake_chunk = RetrievedChunk(
+        chunk_id="0001234567-26-000001:0",
+        text="On 2026-06-12, Jane Doe, CEO, at Apple Inc (AAPL) reported an open-market purchase.",
+        distance=0.12,
+        metadata={
+            "accession_number": "0001234567-26-000001",
+            "issuer_ticker": "AAPL",
+            "insider_name": "Jane Doe",
+        },
+        edgar_url="https://www.sec.gov/Archives/edgar/data/320193/000123456726000001/0001234567-26-000001-index.htm",
+    )
+    conn = object()
+    with (
+        patch(
+            "lestrade_rag.universe_ui.tickers_for_session",
+            return_value=[("MSFT", "low"), ("AAPL", "high")],
+        ),
+        patch("lestrade_rag.chat.retrieve", return_value=[fake_chunk]) as retrieve_mock,
+        patch("lestrade_rag.chat.llm_chat", return_value="Jane Doe bought shares (0001234567-26-000001)."),
+    ):
+        ans = answer_question(
+            "CEO open market stock purchases",
+            trading_date=date(2026, 6, 30),
+            insider_name="Doe",
+            start_date=date(2026, 6, 1),
+            end_date=date(2026, 6, 30),
+            routing_mode="rag",
+            conn=conn,
+        )
+    assert ans.route == "rag"
+    kwargs = retrieve_mock.call_args.kwargs
+    assert kwargs["allowed_tickers"] == ["AAPL", "MSFT"]
+    assert kwargs["trading_date"] == date(2026, 6, 30)
+    assert kwargs["insider_name"] == "Doe"
+    assert kwargs["insider_title"] == "CEO"
+    assert kwargs["start_date"] == date(2026, 6, 1)
+    assert kwargs["end_date"] == date(2026, 6, 30)
 
 
 def test_answer_question_sql_falls_back_to_rag_on_db_error() -> None:
