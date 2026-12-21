@@ -1,6 +1,6 @@
 # Phase 1 — Operations runbook, monitoring, and validation
 
-This document complements **[DATA_CONTRACT.md](./DATA_CONTRACT.md)** (normative field rules) with **how to run**, **what to watch**, and **how to validate** the ingestion stack in production-like environments (Docker Airflow + Postgres, or MWAA + RDS).
+This document complements **[DATA_CONTRACT.md](./DATA_CONTRACT.md)** (normative field rules) with **how to run**, **what to watch**, and **how to validate** the stack. Current hosting is **Docker Airflow + Supabase Postgres**.
 
 ---
 
@@ -8,10 +8,11 @@ This document complements **[DATA_CONTRACT.md](./DATA_CONTRACT.md)** (normative 
 
 | Requirement | Notes |
 |-------------|--------|
-| Postgres | Apply **`db/migrations/`** in order through at least **`003`** for Phase 1 filing + universe tables; **`004`**–**`008`** add ET timestamps, Phase 2 enrichment tables, and Phase 3 **`embedding_index_state`** (see **`db/README.md`**). |
-| Airflow Connection | **`lestrade_rds`** → Supabase/RDS URI with `sslmode=require` where needed. |
+| Postgres | Apply **`db/migrations/`** in order through **`009`** (see **`db/README.md`**). Phase 1 needs **`001`–`003`**; **`004`** adds ET timestamps; **`005`–`007`** Phase 2; **`008`** embedding bookkeeping; **`009`** cloud `pgvector` table. |
+| Airflow Connection | **`lestrade_rds`** → Supabase URI with `sslmode=require`. Prefer Dedicated IPv4 direct host or the session pooler (`:5432`) when the network has no IPv6. |
 | SEC | **`EDGAR_APP_NAME`** + **`EDGAR_CONTACT_EMAIL`** (or Variables `edgar_app_name` / `edgar_contact_email`). |
 | Airflow pool | Create pool **`edgar_http`** with a **low slot count** (e.g. 4–6) for any DAG that calls SEC or Stooq. |
+| Supabase project | Must be **active**. A paused project fails DNS and blocks every Postgres DAG, SQL chat, and the browse tab. Local MiniLM RAG can still read `./data/chroma`. |
 
 ---
 
@@ -24,7 +25,8 @@ This document complements **[DATA_CONTRACT.md](./DATA_CONTRACT.md)** (normative 
 5. **`enrich_universe_market_context`** — Phase 2 market metrics; uses cached Stooq daily prices + **`LESTRADE_UNIVERSE_TRADING_DATE`**.
 6. **`enrich_universe_company_profile`** — Phase 2 issuer profile (Yahoo Finance / **`yfinance`**); requires migration **`006`** and package extra **`[enrich]`** (see **`docs/PHASE2_DATA.md`**).
 7. **`enrich_issuer_sec_profile`** — Phase 2 **SEC** issuer metadata (SIC, entity name) from **`data.sec.gov`** submissions JSON; migration **`007`**; scope **`LESTRADE_ISSUER_SEC_SCOPE`** (`universe` \| `security_master`).
-8. **`embed_form4_transactions`** — Phase 3 transaction embeddings (MiniLM then Voyage into separate Chroma collections); migration **`008`**; package extra **`[embed]`** (see **`docs/PHASE3_ARCHITECTURE.md`**).
+8. **`embed_form4_transactions`** — Phase 3 MiniLM embeddings into Chroma (`lestrade_txn_minilm`); migration **`008`**; package extra **`[embed]`**. Voyage runs only when **`LESTRADE_EMBED_SKIP_VOYAGE=0`** (see **`docs/PHASE3_ARCHITECTURE.md`**).
+9. **Streamlit UI** (host, after MiniLM embed) — **`docs/UI_OLLAMA.md`**. SQL + browse need live Postgres; RAG can use local Chroma.
 
 **Stamp rule:** Incremental and entrant DAGs use **`LESTRADE_UNIVERSE_TRADING_DATE`**, not `max(trading_date)` from Postgres, so reruns stay tied to the intended session.
 
@@ -47,13 +49,18 @@ This document complements **[DATA_CONTRACT.md](./DATA_CONTRACT.md)** (normative 
 | `LESTRADE_YFINANCE_SLEEP_S` | `enrich_universe_company_profile` | Sleep between Yahoo calls (default 0.35). |
 | `LESTRADE_YFINANCE_TIMEOUT_S` | `enrich_universe_company_profile` | Per-ticker timeout hint for yfinance (default 25). |
 | `LESTRADE_STOOQ_APIKEY` | `enrich_universe_market_context` | Stooq CSV API key when required. |
-| `LESTRADE_CHROMA_PERSIST_DIR` | `embed_form4_transactions` | Chroma persist path (Compose: `/opt/airflow/chroma` on volume `lestrade-chroma`). |
+| `LESTRADE_CHROMA_PERSIST_DIR` | Embed DAG + local RAG | Chroma persist path. Compose bind-mounts host `./data/chroma` at `/opt/airflow/chroma`. Host Streamlit should use `./data/chroma`. |
 | `LESTRADE_EMBED_TRADING_DATES` | `embed_form4_transactions` | Comma-separated ISO dates for multi-day backfill; overrides single `LESTRADE_UNIVERSE_TRADING_DATE` when set. |
 | `LESTRADE_EMBED_BATCH_SIZE` | `embed_form4_transactions` | Embed upsert batch size (default 32). |
 | `LESTRADE_EMBED_TIMEOUT_HOURS` | `embed_form4_transactions` | Per-task Airflow cap (default 4). |
-| `VOYAGE_API_KEY` | `embed_form4_transactions` (Voyage task) | Voyage Finance embed API key. |
+| `LESTRADE_EMBED_SKIP_VOYAGE` | `embed_form4_transactions` | Default **`1`** (MiniLM only). Set `0` to run Voyage after MiniLM. |
+| `VOYAGE_API_KEY` | `embed_form4_transactions` (Voyage task) | Required only when Voyage is enabled. |
 | `LESTRADE_RAW_STORAGE` | Ingest DAGs | `bytea` (default) or `s3` (+ bucket). |
 | `AIRFLOW_CONN_LESTRADE_RDS` | All Postgres DAGs | Connection URI for `lestrade_rds`. |
+| `LESTRADE_DATABASE_URL` | Streamlit / RAG SQL | Optional host UI override; otherwise the app reuses `AIRFLOW_CONN_LESTRADE_RDS`. |
+| `LESTRADE_VECTOR_BACKEND` | Streamlit RAG | `auto` (default), `chroma`, or `pgvector`. |
+| `LESTRADE_OLLAMA_BASE_URL` / `LESTRADE_OLLAMA_MODEL` | Local chat | Defaults `http://127.0.0.1:11434` and `llama3.2`. |
+| `LESTRADE_LLM_PROVIDER` / `LESTRADE_LLM_API_KEY` | Cloud chat | OpenAI-compatible provider; see **`docs/DEPLOY.md`**. |
 
 After changing `.env`, recreate or restart Airflow workers so variables are picked up.
 
@@ -210,8 +217,8 @@ Maintain **3–5 known accessions** (mix of simple Form 4, 4/A, derivative-heavy
 ## 8. Phase 3 — embeddings (validation)
 
 1. Apply migration **`008_embedding_index_state.sql`** on Supabase.
-2. Ensure Docker Compose includes **`[embed]`** and volume **`lestrade-chroma`**; set **`LESTRADE_CHROMA_PERSIST_DIR=/opt/airflow/chroma`** and **`VOYAGE_API_KEY`** in `.env`.
-3. After ingest for the session, trigger **`embed_form4_transactions`** with the same **`LESTRADE_UNIVERSE_TRADING_DATE`** (or **`LESTRADE_EMBED_TRADING_DATES`** for a week).
+2. Compose installs **`[ingest,enrich,embed]`** and bind-mounts **`./data/chroma`** to **`/opt/airflow/chroma`**. Set **`LESTRADE_CHROMA_PERSIST_DIR=/opt/airflow/chroma`** in the container env (already in `docker-compose.yml`). Leave **`LESTRADE_EMBED_SKIP_VOYAGE=1`** unless you intend to pay for Voyage.
+3. After ingest for the session, trigger **`embed_form4_transactions`** with the same **`LESTRADE_UNIVERSE_TRADING_DATE`** (or **`LESTRADE_EMBED_TRADING_DATES`** for a week). Confirm **`embed_minilm`** succeeds.
 4. Confirm Postgres bookkeeping:
 
 ```sql
@@ -221,20 +228,22 @@ GROUP BY 1, 2
 ORDER BY 1, 2;
 ```
 
-5. Optional smoke retrieval (host or worker shell with `[embed]`):
+5. Optional smoke retrieval (host with `[embed]` / `[ui]`):
 
 ```bash
-export LESTRADE_CHROMA_PERSIST_DIR=/opt/airflow/chroma
-python scripts/eval_retrieval.py
+export LESTRADE_CHROMA_PERSIST_DIR=./data/chroma
+uv run python scripts/eval_retrieval.py
 ```
 
-Architecture and metadata rules: **`docs/PHASE3_ARCHITECTURE.md`**.
+Architecture and metadata rules: **`docs/PHASE3_ARCHITECTURE.md`**. Local chat: **`docs/UI_OLLAMA.md`**. Cloud copy of MiniLM vectors: apply **`009`**, then **`scripts/sync_chroma_to_pgvector.py`** (**`docs/DEPLOY.md`**).
 
 ---
 
 ## 9. Related documents
 
 - **[DATA_CONTRACT.md](./DATA_CONTRACT.md)** — Grain, keys, 4/A policy, `total_value`, SEC access.
-- **[PHASES.md](./PHASES.md)** — Phase 1 scope vs later phases.
+- **[PHASES.md](./PHASES.md)** — Phase status and remaining work.
+- **[UI_OLLAMA.md](./UI_OLLAMA.md)** — Local Streamlit demo.
+- **[DEPLOY.md](./DEPLOY.md)** — Cloud UI path.
 - **[db/README.md](../db/README.md)** — Migration order.
 - **[docker/airflow/README.md](../docker/airflow/README.md)** — Local Airflow bring-up.

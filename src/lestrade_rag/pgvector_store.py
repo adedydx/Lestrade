@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from typing import Any, Iterable, Sequence
 
 from psycopg2.extras import execute_batch
@@ -21,13 +22,31 @@ def build_pgvector_where(
     universe_group: str | None = None,
     transaction_code: str | None = None,
     is_amendment: bool | None = None,
+    trading_date: date | None = None,
+    allowed_tickers: Sequence[str] | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+    insider_name: str | None = None,
+    insider_title: str | None = None,
 ) -> tuple[str, list[Any]]:
     clauses: list[str] = ["model_id = %s"]
     params: list[Any] = [model_id]
 
-    if ticker:
+    ticker_norm = ticker.strip().upper() if ticker else None
+    allow = (
+        sorted({str(t).strip().upper() for t in allowed_tickers if str(t).strip()})
+        if allowed_tickers is not None
+        else None
+    )
+    if ticker_norm:
         clauses.append("issuer_ticker = %s")
-        params.append(ticker.strip().upper())
+        params.append(ticker_norm)
+    elif allow is not None:
+        if not allow:
+            clauses.append("FALSE")
+        else:
+            clauses.append("issuer_ticker = ANY(%s)")
+            params.append(allow)
     if transaction_code:
         clauses.append("transaction_code = %s")
         params.append(transaction_code.strip().upper())
@@ -45,6 +64,23 @@ def build_pgvector_where(
     if is_amendment is not None:
         clauses.append("is_amendment = %s")
         params.append(bool(is_amendment))
+    if trading_date is not None and allow is None:
+        clauses.append("metadata->>'universe_trading_date' = %s")
+        params.append(trading_date.isoformat())
+    if insider_name:
+        clauses.append("metadata->>'insider_name' ILIKE %s")
+        params.append(f"%{insider_name.strip()}%")
+    if insider_title:
+        clauses.append("(metadata->>'insider_title' ILIKE %s OR document ILIKE %s)")
+        params.append(f"%{insider_title.strip()}%")
+        params.append(f"%{insider_title.strip()}%")
+    event_sql = "COALESCE(NULLIF(metadata->>'transaction_date',''), NULLIF(metadata->>'filing_date',''))"
+    if start_date is not None:
+        clauses.append(f"{event_sql} >= %s")
+        params.append(start_date.isoformat())
+    if end_date is not None:
+        clauses.append(f"{event_sql} <= %s")
+        params.append(end_date.isoformat())
 
     return " AND ".join(clauses), params
 
@@ -143,6 +179,12 @@ def query_pgvector(
     universe_group: str | None = None,
     transaction_code: str | None = None,
     is_amendment: bool | None = None,
+    trading_date: date | None = None,
+    allowed_tickers: Sequence[str] | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+    insider_name: str | None = None,
+    insider_title: str | None = None,
     n_results: int = 6,
 ) -> list[dict[str, Any]]:
     """Return top-K cosine-similar chunks from ``form4_transaction_embedding``."""
@@ -153,6 +195,12 @@ def query_pgvector(
         universe_group=universe_group,
         transaction_code=transaction_code,
         is_amendment=is_amendment,
+        trading_date=trading_date,
+        allowed_tickers=allowed_tickers,
+        start_date=start_date,
+        end_date=end_date,
+        insider_name=insider_name,
+        insider_title=insider_title,
     )
     vec_lit = format_pgvector(query_embedding)
     k = max(1, min(int(n_results), 50))

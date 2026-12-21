@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from dataclasses import dataclass
 from datetime import date
@@ -28,6 +29,7 @@ Distinguish filing date vs transaction date when both appear.
 
 SQL_SYSTEM_PROMPT = """You are Lestrade, a research assistant for SEC Form 4 insider trading filings.
 Answer ONLY using the exact Postgres query summary and transaction table provided below.
+Write a short prose summary for a research user. Do not write SQL, code, or a markdown table.
 Never fabricate filings, insiders, dates, or dollar amounts, and do not contradict the summary totals.
 When citing a transaction, include its accession number in parentheses.
 Clearly distinguish transaction date vs filing date when both appear.
@@ -45,6 +47,22 @@ class RagAnswer:
     filters: QueryFilters | None = None
     sql_result: SqlQueryResult | None = None
     latency_ms: int = 0
+
+    @property
+    def accessions(self) -> list[str]:
+        """Stable citation ids for tracing, eval, and later agent tools."""
+        seen: list[str] = []
+        if self.sql_result is not None:
+            for row in self.sql_result.rows:
+                acc = (row.accession_number or "").strip()
+                if acc and acc not in seen:
+                    seen.append(acc)
+            return seen
+        for chunk in self.chunks:
+            acc = str((chunk.metadata or {}).get("accession_number") or "").strip()
+            if acc and acc not in seen:
+                seen.append(acc)
+        return seen
 
 
 def _format_context(chunks: list[RetrievedChunk]) -> str:
@@ -78,6 +96,73 @@ def _fmt_num(v: float | None) -> str:
     return f"{v:,.2f}"
 
 
+def looks_like_sql_dump(text: str) -> bool:
+    """True when a small LLM echoes SQL instead of summarizing the result table."""
+    t = (text or "").strip().lower()
+    if not t:
+        return True
+    if t.startswith("```"):
+        t = t.strip("`").strip()
+        if t.startswith("sql"):
+            t = t[3:].strip()
+    head = t[:240]
+    return head.startswith("select ") or " from matching_transactions" in head or " from summary" in head
+
+
+def sql_answer_conflicts_with_rows(text: str, res: SqlQueryResult) -> bool:
+    """Catch small-LLM summaries that invert buy/sell relative to the result table."""
+    codes = {(r.transaction_code or "").upper() for r in res.rows if r.transaction_code}
+    if not codes:
+        return False
+    t = (text or "").lower()
+    buy_words = bool(re.search(r"\b(buy|buys|bought|purchase|purchases|purchased)\b", t))
+    sell_words = bool(re.search(r"\b(sale|sales|sold|sell|sells|selling)\b", t))
+    if codes <= {"P"} and sell_words and not buy_words:
+        return True
+    if codes <= {"S"} and buy_words and not sell_words:
+        return True
+    if res.rows:
+        top = res.rows[0]
+        raw = text or ""
+        acc_ok = bool(top.accession_number) and top.accession_number in raw
+        ticker = (top.issuer_ticker or "").strip()
+        ticker_ok = bool(ticker) and ticker.upper() not in {"NONE", "N/A"} and ticker.upper() in raw.upper()
+        if not acc_ok and not ticker_ok:
+            return True
+    return False
+
+
+def fallback_sql_answer(res: SqlQueryResult) -> str:
+    """Deterministic grounded summary used when the LLM fails to narrate SQL results."""
+    s = res.summary
+    lines = [
+        (
+            f"Postgres matched {s.total_matching_rows:,} transactions across "
+            f"{s.distinct_filings:,} filings and {s.distinct_tickers:,} tickers."
+        )
+    ]
+    if s.total_value is not None:
+        lines.append(f"Total value across matching rows is {_fmt_money(s.total_value)}.")
+    if s.min_tx_date or s.max_tx_date:
+        lines.append(
+            f"Transaction dates run from {s.min_tx_date or 'N/A'} to {s.max_tx_date or 'N/A'}."
+        )
+    if res.rows:
+        lines.append("Top rows:")
+        for r in res.rows[:5]:
+            lines.append(
+                f"- {r.issuer_ticker or '?'} · {r.insider_name or 'insider'} · "
+                f"code {r.transaction_code or '?'} · {_fmt_money(r.total_value)} "
+                f"({r.accession_number})"
+            )
+        if s.total_matching_rows > len(res.rows):
+            lines.append(
+                f"The table shows {len(res.rows)} of {s.total_matching_rows:,} matching rows."
+            )
+    lines.append("This is not investment advice.")
+    return " ".join(lines) if len(lines) <= 3 else "\n".join(lines)
+
+
 def _format_sql_context(res: SqlQueryResult) -> str:
     s = res.summary
     lines = [
@@ -107,6 +192,37 @@ def _format_sql_context(res: SqlQueryResult) -> str:
     return "\n".join(lines)
 
 
+def _session_tickers(filters: QueryFilters, *, conn: Any | None) -> list[str] | None:
+    """Ticker membership for the selected universe session; None means no session constraint."""
+    if filters.trading_date is None:
+        return None
+    owned_conn = None
+    active = conn
+    try:
+        if active is None:
+            from lestrade_rag.universe_ui import connect
+
+            owned_conn = connect()
+            active = owned_conn
+        from lestrade_rag.universe_ui import tickers_for_session
+
+        rows = tickers_for_session(
+            active,
+            filters.trading_date,
+            universe_group=filters.universe_group,
+        )
+        return sorted({t for t, _ in rows})
+    except Exception as e:
+        log.warning("Universe session ticker lookup failed (%s); using chunk session metadata", e)
+        return None
+    finally:
+        if owned_conn is not None:
+            try:
+                owned_conn.close()
+            except Exception:
+                pass
+
+
 def _answer_via_rag(
     question: str,
     *,
@@ -118,6 +234,7 @@ def _answer_via_rag(
     t0: float,
     conn: Any | None = None,
 ) -> RagAnswer:
+    allowed_tickers = _session_tickers(filters, conn=conn)
     chunks = retrieve(
         question,
         ticker=filters.ticker,
@@ -125,6 +242,12 @@ def _answer_via_rag(
         universe_group=filters.universe_group,
         transaction_code=filters.transaction_code,
         is_amendment=filters.is_amendment,
+        trading_date=filters.trading_date,
+        allowed_tickers=allowed_tickers,
+        start_date=filters.start_date,
+        end_date=filters.end_date,
+        insider_name=filters.insider_name,
+        insider_title=filters.insider_title,
         n_results=n_results,
         conn=conn,
     )
@@ -150,7 +273,7 @@ def _answer_via_rag(
         return RagAnswer(
             answer=(
                 "I could not find matching Form 4 transactions for that question "
-                "with the current filters. Try clearing the ticker/side filter or broadening the question."
+                "with the current filters. Try clearing the ticker, person, date, or side filter, or broadening the question."
             ),
             chunks=[],
             route="rag",
@@ -187,6 +310,9 @@ def answer_question(
     transaction_code: str | None = None,
     universe_group: str | None = None,
     trading_date: date | None = None,
+    insider_name: str | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
     n_results: int | None = None,
     ollama_model: str | None = None,
     history: list[dict[str, str]] | None = None,
@@ -208,6 +334,9 @@ def answer_question(
         universe_group=universe_group if universe_group in ("high", "low") else None,
         transaction_code=transaction_code.strip().upper() if transaction_code else None,
         acquired_disposed=acquired_disposed.strip().upper() if acquired_disposed else None,
+        insider_name=insider_name.strip() if insider_name and insider_name.strip() else None,
+        start_date=start_date,
+        end_date=end_date,
         limit=max(1, min(int(n_results), 50)) if n_results is not None else 20,
     )
     decision = route_question(
@@ -283,6 +412,9 @@ def answer_question(
         messages.append({"role": "user", "content": user_block})
 
         text = llm_chat(messages, model=ollama_model)
+        if looks_like_sql_dump(text) or sql_answer_conflicts_with_rows(text, sql_res):
+            log.warning("SQL summarizer was ungrounded; using deterministic fallback")
+            text = fallback_sql_answer(sql_res)
         elapsed = int((time.monotonic() - t0) * 1000)
         log.info(
             "rag_query route=sql reason=%r filters=%s total_rows=%s returned=%s model=%s latency_ms=%s",

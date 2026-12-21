@@ -2,6 +2,8 @@
 
 Short **field → source** reference for tables populated after Phase 1 ingest. Normative ingest rules remain in **[DATA_CONTRACT.md](./DATA_CONTRACT.md)**.
 
+**Status:** tables and DAGs are in the repo. Yahoo session profiles and SEC issuer profiles can populate when their DAGs succeed. `security_daily_prices` currently holds a historical Stooq cache, but Stooq refresh is unreliable (HTML/captcha instead of CSV) and the latest demo universe session can be newer than the last cached bar. **V1 chat and eval scope is Form 4 facts plus universe membership.** Market-context questions (returns, volatility, price vs insider trade) are out of V1 until a reliable daily-price refresh is wired. Filing-level enrichment and SIC as-of filing date remain open (see **[PHASES.md](./PHASES.md)** Phase 2).
+
 ---
 
 ## `security_daily_prices`

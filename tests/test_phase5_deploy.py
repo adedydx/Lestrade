@@ -117,6 +117,28 @@ def test_format_pgvector_and_where() -> None:
     assert params == ["all-MiniLM-L6-v2", "AAPL", "P", "high", False]
 
 
+def test_pgvector_where_session_person_and_dates() -> None:
+    from datetime import date
+
+    where_sql, params = build_pgvector_where(
+        model_id="all-MiniLM-L6-v2",
+        allowed_tickers=["msft", "AAPL"],
+        trading_date=date(2026, 6, 30),
+        insider_name="Doe",
+        start_date=date(2026, 1, 1),
+        end_date=date(2026, 6, 30),
+    )
+    assert "issuer_ticker = ANY(%s)" in where_sql
+    assert "metadata->>'universe_trading_date'" not in where_sql
+    assert "metadata->>'insider_name' ILIKE %s" in where_sql
+    assert "COALESCE(NULLIF(metadata->>'transaction_date',''), NULLIF(metadata->>'filing_date',''))" in where_sql
+    assert params[0] == "all-MiniLM-L6-v2"
+    assert params[1] == ["AAPL", "MSFT"]
+    assert "%Doe%" in params
+    assert "2026-01-01" in params
+    assert "2026-06-30" in params
+
+
 class _FakeCur:
     def __init__(self, rows) -> None:
         self._rows = rows

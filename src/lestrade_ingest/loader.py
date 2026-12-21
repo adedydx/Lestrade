@@ -25,14 +25,9 @@ def upsert_filing_and_transactions(
     parse_error: str | None = None,
 ) -> None:
     """Replace ``form4_transaction`` rows and upsert ``filing`` for this accession."""
-    if parse_error and parsed.parse_warnings:
-        full_parse_error = parse_error + " | " + "; ".join(parsed.parse_warnings)
-    elif parse_error:
-        full_parse_error = parse_error
-    elif parsed.parse_warnings:
-        full_parse_error = "; ".join(parsed.parse_warnings)
-    else:
-        full_parse_error = None
+    # Warnings such as multiple reportingOwner blocks are not parse failures.
+    # SQL and browse treat parse_error IS NULL as a successfully parsed filing.
+    full_parse_error = parse_error
 
     with connection_cursor(conn) as cur:
         cur.execute(
