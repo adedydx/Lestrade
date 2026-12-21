@@ -11,13 +11,17 @@ The intended **web application** showcases **browseable highs and lows** ticker 
 | Document | Description |
 |----------|-------------|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System architecture, data flow, hybrid query model, and technology choices |
-| [docs/PHASES.md](docs/PHASES.md) | Phased implementation plan (ingestion → enrichment → embeddings → RAG → UI) |
-| [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md) | Phase 1 data contract, tables, and EDGAR + MWAA + RDS strategy |
+| [docs/PHASES.md](docs/PHASES.md) | Phase status and remaining work (ingestion → enrichment → embeddings → RAG → UI) |
+| [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md) | Phase 1 data contract, tables, and EDGAR access strategy |
 | [docs/PHASE1_RUNBOOK.md](docs/PHASE1_RUNBOOK.md) | DAG order, env vars, monitoring SQL, validation checklist, and incident notes |
 | [docs/PHASE2_DATA.md](docs/PHASE2_DATA.md) | Phase 2 enrichment tables: field → source (Stooq, yfinance) |
-| [docs/PHASE3_ARCHITECTURE.md](docs/PHASE3_ARCHITECTURE.md) | Phase 3 embeddings: dual models, Chroma, scope, metadata rules |
+| [docs/PHASE3_ARCHITECTURE.md](docs/PHASE3_ARCHITECTURE.md) | Phase 3 embeddings: MiniLM (Voyage optional), Chroma, pgvector, metadata rules |
 | [docs/UI_OLLAMA.md](docs/UI_OLLAMA.md) | Phase 4/5 demo: Hybrid SQL + MiniLM retrieval + Ollama chat + Streamlit |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Phase 5 cloud deployment: Streamlit Community Cloud + Supabase `pgvector` + cloud LLM |
+
+## Current stack
+
+Docker Airflow → Supabase Postgres → MiniLM / Chroma locally → hybrid SQL + RAG → Streamlit. Cloud target: Streamlit Community Cloud + pgvector + Groq. Voyage is optional and skipped by default.
 
 ## Run the chat UI (MiniLM + Ollama, no Voyage)
 
@@ -25,14 +29,18 @@ See **[docs/UI_OLLAMA.md](docs/UI_OLLAMA.md)**. Short version:
 
 1. Install and start [Ollama](https://ollama.com), then `ollama pull llama3.2`
 2. Point `LESTRADE_CHROMA_PERSIST_DIR` at `./data/chroma` (Compose bind-mounts this for Airflow)
-3. `uv sync --extra ui` then `uv run streamlit run app/streamlit_app.py`
+3. `uv sync --extra ui` then `uv run --extra ui streamlit run app/streamlit_app.py`
+
+SQL chat and the highs/lows browse tab need Supabase to be reachable. Local RAG can still answer from Chroma if the database is paused.
+
+Unit tests run locally with `uv run pytest -q`. GitHub Actions runs the same suite on `main`, `development`, and pull requests.
 
 ## Run Airflow locally (Docker) + Supabase Postgres
 
 To run the ingestion DAGs without AWS MWAA/RDS:
 
 - **Airflow on Docker**: see `docker/airflow/README.md`
-- **Database**: apply **`db/migrations/`** in order (see **`db/README.md`**); field semantics in **`docs/DATA_CONTRACT.md`**
+- **Database**: apply **`db/migrations/`** `001`–`009` in order (see **`db/README.md`**); field semantics in **`docs/DATA_CONTRACT.md`**. The Supabase project must be active.
 - **Operations**: **`docs/PHASE1_RUNBOOK.md`** (monitoring queries, SEC rate limits vs implementation, validation)
 - **Connection**: configure an Airflow Connection id **`lestrade_rds`** pointing at Supabase (details in `docker/airflow/README.md`)
 

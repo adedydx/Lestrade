@@ -81,3 +81,30 @@ class ChromaTransactionStore:
         if where:
             kwargs["where"] = where
         return self._collection.query(**kwargs)
+
+    def iter_records(
+        self,
+        *,
+        where: dict[str, Any] | None = None,
+        include: Sequence[str] | None = None,
+        page_size: int = 2000,
+    ):
+        """Yield Chroma ``get`` pages so callers can scan metadata without a full load."""
+        offset = 0
+        includes = list(include or ["documents", "metadatas", "embeddings"])
+        while True:
+            kwargs: dict[str, Any] = {
+                "include": includes,
+                "limit": page_size,
+                "offset": offset,
+            }
+            if where:
+                kwargs["where"] = where
+            batch = self._collection.get(**kwargs)
+            ids = batch.get("ids") or []
+            if not ids:
+                break
+            yield batch
+            if len(ids) < page_size:
+                break
+            offset += len(ids)

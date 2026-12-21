@@ -1,10 +1,20 @@
 # SEC Form 4 RAG — Phase Plan
 
-Step-by-step breakdown aligned with **ARCHITECTURE.md**. Week labels are targets; adjust based on team size and scope (full historical backfill extends timelines).
+Step-by-step breakdown aligned with **ARCHITECTURE.md**. Status lines describe **this repository** as implemented. Week labels were original targets.
+
+| Phase | Status |
+|-------|--------|
+| 1 Ingestion | **Implemented** — DAGs, schema `001`–`004`, runbook; Form 4 parser reads EDGAR `<value>` children and amount footnotes |
+| 2 Enrichment | **Partial** — session tables and DAGs exist; price cache and filing-level features remain incomplete |
+| 3 Embeddings | **Implemented (MiniLM)** — Chroma index + `embedding_index_state`; Voyage optional and skipped by default |
+| 4 Hybrid query | **Implemented** — custom SQL + MiniLM RAG router, follow-up filters, citations |
+| 5 UI + deploy | **Implemented locally + scaffolded for cloud** — Streamlit app and deploy docs on `main`; public URL still depends on live Supabase, pgvector sync, and a cloud LLM key |
 
 ---
 
-## Phase 1 — Data Ingestion Pipeline (Week 1)
+## Phase 1 — Data Ingestion Pipeline
+
+**Status:** Implemented.
 
 **Objective:** Reliably discover, download, parse, and persist Form 4 filings with idempotency and observability.
 
@@ -13,178 +23,136 @@ Step-by-step breakdown aligned with **ARCHITECTURE.md**. Week labels are targets
 1. **Data contract** — see **[DATA_CONTRACT.md](./DATA_CONTRACT.md)** (normative).
    - Grain: transaction-level rows + filing-level parent; keys and types defined there.
    - XML mapping, `total_value` rules, stable `transaction_index`, Form **4/A** handling.
-   - Resilient **EDGAR** access + **MWAA** + **RDS** patterns documented in the same file.
+   - Resilient **EDGAR** access patterns; current hosting is Docker Airflow + Supabase (the contract also describes RDS + MWAA).
 
 2. **EDGAR access**
-   - Register **User-Agent** (app name + contact email) per SEC guidance.
-   - Implement **discovery**: by **CIK** (submissions JSON) for a **covered universe** of issuers.
-   - Implement **fetch** with retries, backoff, respect **~10 requests/second**, and record HTTP status.
+   - **User-Agent** from `EDGAR_APP_NAME` + `EDGAR_CONTACT_EMAIL`.
+   - **Discovery** by **CIK** (submissions JSON) for the covered universe.
+   - **Fetch** with retries, backoff, ~10 requests/second budget, HTTP status recorded.
 
 3. **Postgres schema**
-   - Apply **`db/migrations/`** in order (`db/README.md`); core objects: `filing_raw`, `filing`, `form4_transaction`, `ingestion_errors`, plus `security_master` / `universe_snapshot` for the covered universe.
-   - **Unique** `(accession_number)` and `(accession_number, transaction_index)` (or equivalent per `DATA_CONTRACT.md`).
+   - Apply **`db/migrations/`** in order (`db/README.md`). Phase 1 core: `filing_raw`, `filing`, `form4_transaction`, `ingestion_errors`, `security_master`, `universe_snapshot`.
 
 4. **Python pipeline**
-   - Modules: discover → fetch → parse → load.
-   - **Parse** defensively (schema drift, bad XML); log failures to `ingestion_errors` or similar.
-   - **Dedup**: skip fetch if accession + hash already ingested; upsert on conflict for replays.
+   - Packages: `src/lestrade_edgar/`, `src/lestrade_ingest/`.
+   - Parse defensively; log failures to `ingestion_errors`.
+   - Dedup: skip fetch if accession + hash already ingested; upsert on conflict for replays.
 
 5. **Airflow**
-   - DAG: **universe snapshot** (Barchart highs/lows CSV pair, date-stamped filenames; resolved to CIKs; persisted in Postgres).
-   - DAG: **daily incremental ingest** for the stamped `LESTRADE_UNIVERSE_TRADING_DATE` (CIK-scoped; aligns with `universe_snapshot`, not `max(trading_date)`).
-   - DAG: **entrant backfill** — when a new ticker enters the universe, backfill for the last year (or configured range).
-   - DAG: **parameterized backfill** (`start_date`, `end_date`, optional CIK list) remains for manual replays / targeted recovery.
-   - Cap **parallelism** to stay within SEC limits; use pools if needed.
+   - `universe_snapshot`, `edgar_daily_incremental`, `edgar_backfill_on_entry`, `edgar_backfill`.
+   - Pool `edgar_http`; stamp rule uses `LESTRADE_UNIVERSE_TRADING_DATE`.
 
 6. **Quality gates**
-   - Sample validation against known filings; monitor counts and error rates per run.
+   - Sample validation against known filings; monitor counts and error rates per run. Checklist in **[PHASE1_RUNBOOK.md](./PHASE1_RUNBOOK.md)**.
 
-**Deliverables:** Postgres with raw + parsed data; Airflow DAGs (`universe_snapshot`, `edgar_daily_incremental`, `edgar_backfill_on_entry`, `edgar_backfill`); documented idempotency keys; ingestion runbook (User-Agent, limits).
+**Deliverables:** Postgres with raw + parsed data; Airflow DAGs; documented idempotency keys; ingestion runbook.
 
-**Hosting notes:** Postgres on **RDS**, **Neon**, or comparable; Airflow on **MWAA** or **Docker/EC2** for early demos.
+**Hosting in this repo:** Supabase Postgres; Airflow on Docker Compose.
 
 ---
 
-## Phase 2 — Enrichment (Week 1–2)
+## Phase 2 — Enrichment
 
-**In this repository (partial):** daily price cache + per-session market context (**`security_daily_prices`**, **`universe_market_context`**, DAG `enrich_universe_market_context`); Yahoo session issuer row (**`universe_company_profile`**, `enrich_universe_company_profile`); **SEC** canonical issuer row (**`issuer_sec_profile`**, `enrich_issuer_sec_profile`, submissions JSON). See **[PHASE2_DATA.md](./PHASE2_DATA.md)**. Still open: filing-level enrichment + `feature_version`, historical “SIC as-of filing date”, Yahoo fallback.
+**Status:** Partial. See **[PHASE2_DATA.md](./PHASE2_DATA.md)**.
+
+**In this repository:**
+- Daily price cache + per-session market context (`security_daily_prices`, `universe_market_context`, DAG `enrich_universe_market_context`) via **Stooq**.
+- Yahoo session issuer row (`universe_company_profile`, DAG `enrich_universe_company_profile`).
+- SEC canonical issuer row (`issuer_sec_profile`, DAG `enrich_issuer_sec_profile`).
+
+**Still open:**
+- Reliable daily prices (Stooq CSV is often bot-blocked; Yahoo fallback for OHLCV is not wired). **V1 decision:** keep the historical price cache, and treat market-context questions as out of V1 chat/eval scope.
+- Filing-level enrichment + `feature_version`.
+- Historical “SIC as-of filing date”.
+- CIK → primary listing symbol as-of filing context (share classes / ticker changes).
 
 **Objective:** Add market and issuer context without blocking core EDGAR ingest.
 
 ### Steps
 
-1. **Source-of-truth table**
-   - List each field and **provider**: e.g., CIK↔ticker from **SEC company tickers**; sector/industry/market cap from **yfinance** and/or **SIC** mapping (SEC does not put market cap in the basic tickers JSON).
+1. **Source-of-truth table** — field → provider in **PHASE2_DATA.md**.
+2. **Price cache schema** — `security_daily_prices`: ticker, date, OHLCV, `source`, `ingested_at`. Build windows from cached daily rows.
+3. **Enrichment features** — per `(universe trading_date, ticker)`: 1d/5d/20d returns and 20d volatility; session company profile; SEC SIC.
+4. **Symbol resolution** — still open for as-of filing context.
+5. **Pipeline & idempotency** — separate DAGs after parse; upsert with `enrichment_status` on profile tables.
+6. **Throttling and resilience** — Yahoo sleep between tickers; Stooq daily-hit handling in the market DAG.
 
-2. **Price cache schema**
-   - `security_daily_prices`: ticker, date, OHLCV, `source`, `ingested_at`.
-   - Build windows from **cached daily rows**, not one ad-hoc call per filing.
-
-3. **Enrichment features**
-   - **V1 alignment:** compute features per **(universe `trading_date`, ticker)** so the landing page “highs/lows for the session” has market context immediately.
-   - For each ticker (anchor date = `universe_snapshot.trading_date`): compute **1d/5d/20d returns** and **20d volatility** (or similar).
-   - `company_profile` / issuer columns: sector, market cap, SIC, `as_of`, `source`.
-
-4. **Symbol resolution**
-   - CIK → primary listing symbol **as of filing context**; handle multiple share classes and ticker changes.
-
-5. **Pipeline & idempotency**
-   - **Separate** Airflow DAG or task group after parse succeeds.
-   - Upsert by `(filing_id or accession, feature_version)`; nullable columns + `enrichment_status` for failures.
-
-6. **Throttling and resilience**
-   - Low concurrency to Yahoo; backoff; optional fallback provider for production.
-
-**Deliverables:** Enrichment tables; cached prices; rerun-safe jobs; short data dictionary (field → source).
+**Deliverables:** Enrichment tables; cached prices; rerun-safe jobs; data dictionary.
 
 ---
 
-## Phase 3 — Embedding + Vector Store (Week 2)
+## Phase 3 — Embedding + Vector Store
 
-**Status:** Implemented — package `src/lestrade_embed/`, DAG `embed_form4_transactions`, migration `008`, Chroma volume in Compose.
+**Status:** Implemented for **MiniLM**. Architecture notes: **[PHASE3_ARCHITECTURE.md](./PHASE3_ARCHITECTURE.md)**.
 
-**Architecture (locked):** [PHASE3_ARCHITECTURE.md](./PHASE3_ARCHITECTURE.md) — MiniLM + Voyage Finance 2, Chroma on Docker volume, `embedding_index_state`, universe-scoped scope, Option 3 for `universe_group` metadata.
+**In this repository:** package `src/lestrade_embed/`, DAG `embed_form4_transactions`, migration `008`, Chroma bind-mount `./data/chroma`. Default DAG path is **MiniLM only** (`LESTRADE_EMBED_SKIP_VOYAGE=1`). Voyage Finance 2 remains available as a second collection when explicitly enabled.
 
 **Objective:** Create searchable, filterable vectors from structured transaction narratives.
 
 ### Steps
 
-1. **Text template**
-   - Per transaction chunk, e.g.: *On [date], [person], [title] at [company] ([ticker]) [bought/sold] [N] shares at $[price]/share, totaling $[value]. Ownership type: [direct/indirect].*
-   - Handle **missing** price/value, **aggregates**, **derivatives** with explicit phrases (no fake numbers).
+1. **Text template** — per transaction chunk; missing price/value, aggregates, and derivatives use explicit phrases (no fake numbers). Enrichment sentences are **not** appended to chunk text.
+2. **Embedding model** — v1 query path uses **`all-MiniLM-L6-v2`**, dimension **384**. Do not mix models in one index.
+3. **Vector IDs and upsert** — `{accession}:{transaction_index}`; content-hash skip when unchanged.
+4. **Metadata** — ticker, dates, insider, transaction codes, CIK, accession, `universe_trading_date`, `universe_group` (Option 3).
+5. **Stores** — local Chroma; cloud `pgvector` table from migration `009` (Phase 5).
+6. **Abstraction** — upsert + query on Chroma and pgvector. There is no `delete_by_accession` helper yet.
+7. **Orchestration** — DAG `embed_form4_transactions`; batch upserts; `embedding_index_state` bookkeeping.
 
-2. **Optional enrichment line**
-   - Append one **deterministic** sentence from Phase 2 (e.g., market context) if desired for semantic retrieval.
-
-3. **Embedding model**
-   - Choose **one** model for v1 (`text-embedding-3-small` *or* `all-MiniLM-L6-v2`); record **dimension** in config. Do not mix models in one index.
-
-4. **Vector IDs and upsert**
-   - Stable ID: e.g. `accession` + `transaction_index` (hash or concatenation per DB limits).
-   - **Upsert** on re-ingest; align with Form 4/A replace policy.
-
-5. **Metadata**
-   - Filterable: ticker, transaction date, filing date, person, transaction type (P/S), CIK, accession (for citation and dedup).
-   - Keep payload within provider limits; long text lives in the embedding input / document store as required.
-
-6. **Stores**
-   - **Dev:** Chroma (persistent path, single writer discipline).
-   - **Demo/prod:** Pinecone (or Qdrant / pgvector) with namespaces or index per environment.
-
-7. **Abstraction**
-   - Thin interface: `upsert`, `delete_by_accession`, `query(filter, query_vector)` to limit vendor lock-in.
-
-8. **Orchestration**
-   - Trigger on new/updated parsed rows (and enrichment if text depends on it); batch upserts.
-
-**Deliverables:** Populated index; documented model + dimension; eval notebook or script with a small fixed query set (optional but recommended).
+**Deliverables:** Populated MiniLM index; documented model + dimension; `scripts/eval_retrieval.py` smoke queries (scoring suite still open).
 
 ---
 
-## Phase 4 — RAG Query Layer (Week 2–3)
+## Phase 4 — RAG Query Layer
+
+**Status:** Implemented as a thin custom pipeline in `src/lestrade_rag/`.
 
 **Objective:** Natural-language Q&A with filters, follow-ups, and grounded citations.
 
 ### Steps
 
-1. **Retrieval chain**
-   - LangChain (LCEL) or equivalent: **apply metadata filters** → **vector search** → assemble context.
+1. **Retrieval chain** — metadata filters → MiniLM search → assemble context (`retrieve.py`). Local Chroma or cloud pgvector via `LESTRADE_VECTOR_BACKEND`.
+2. **Hybrid router** — numeric / exhaustive / date / universe questions → SQL; fuzzy questions → RAG. SQL rows are summarized with a strict “only from table” prompt.
+3. **Session state** — Streamlit keeps `prior_filters` and `prior_route`. Follow-ups merge into filters and re-query. Pronoun resolution (“they” → last insider) is not implemented.
+4. **Query rewrite** — rule-based `extract_filters` (ticker, thresholds, dates, titles, amendment). No LLM rewrite step.
+5. **System prompt** — accession citations, filing vs transaction date, no fabrication, empty-retrieval guidance.
+6. **Grounding** — answers are instructed to use only retrieved chunks or SQL results. Sources render in the UI with EDGAR links.
+7. **Observability** — logs route, filters, hit counts, model, latency.
 
-2. **Hybrid router**
-   - Route **filter/numeric/exhaustive** questions to **SQL** (Postgres); **fuzzy** questions to **RAG**.
-   - Optionally: SQL returns rows, LLM summarizes with strict “only from table” instructions.
+**Still open (quality, not blockers for a local demo):**
+- Scored eval set (~5 SQL + ~5 RAG questions).
 
-3. **Session state (critical for follow-ups)**
-   - Server-side **structured state**: last ticker, date range, persons, transaction type, limits.
-   - Merge user follow-up (“only buys”) into filters and **re-query**; use short chat history for **entity resolution** (“they” → last insider).
-
-4. **Optional query rewrite**
-   - Small step: user message + state → updated filters + search query string (LLM or rules).
-
-5. **System prompt**
-   - Require **citations**: accession (and SEC URL pattern), **filing vs transaction date** (define terms), amounts, buy/sell.
-   - Instruct: no fabrication; if retrieval empty, say so and suggest broadening filters.
-
-6. **Grounding enforcement**
-   - Prefer answers **only** from retrieved chunks / tool results; optional structured JSON claims with `source_ids` before prose.
-
-7. **Observability**
-   - Log filters, retrieval IDs, model, latency per request.
-
-**Deliverables:** Working chat with citations; follow-up behavior demo; documented router rules; env-based model/API configuration.
+**Deliverables:** Working chat with citations; follow-up behavior; documented router rules; env-based model configuration.
 
 ---
 
-## Phase 5 — UI + Deployment (Week 3)
+## Phase 5 — UI + Deployment
+
+**Status:** Local Streamlit app is implemented. Cloud deploy is scaffolded (`requirements.txt`, `.streamlit/`, `docs/DEPLOY.md`, migration `009`, sync script). A public URL is not live until Supabase is reachable, pgvector is populated, and a cloud LLM key is set.
 
 **Objective:** Clean, portfolio-ready interface and a deployable stack.
 
 ### Steps
 
-1. **Streamlit layout**
-   - Sidebar: ticker, date range, person, buy/sell, optional advanced filters.
-   - Main: chat; **sources** panel (table or expanders: accession, dates, amounts, link to EDGAR).
+1. **Streamlit layout** (`app/streamlit_app.py`)
+   - Tabs: **Chat & Research** and **Browse Highs & Lows**.
+   - Sidebar: router mode, universe session, high/low list, ticker, buy/sell code, person/insider name, optional transaction/filing date window, max rows.
+   - Main: chat, SQL metrics/table, sources with accession + EDGAR links.
+   - Session membership scopes both SQL and RAG. Person and date-window controls apply on both routes.
 
-2. **Integration**
-   - Call Phase 4 layer (in-process Python **or** HTTP API to FastAPI if separating early).
+2. **Integration** — in-process calls to `lestrade_rag.chat.answer_question`.
 
-3. **Caching**
-   - Use `st.cache_resource` / `st.cache_data` (or backend caching) to avoid duplicate embed/API calls on reruns.
+3. **Caching** — `st.cache_data` for universe queries; `st.cache_resource` for LLM status; MiniLM weights cached in-process via `lru_cache`.
 
-4. **Secrets and config**
-   - Environment variables or host secret store; no keys in repo.
+4. **Secrets and config** — `.env` locally; Streamlit secrets in the cloud. See `.streamlit/secrets.toml.example`.
 
-5. **Deployment**
-   - Choose target: **Streamlit Community Cloud**, **ECS/Fargate**, **Render**, **Fly.io**, etc.
-   - Ensure DB and vector DB are **network-reachable** from the app (not localhost in cloud).
+5. **Deployment target** — Streamlit Community Cloud + Supabase pgvector + Groq. Follow **[DEPLOY.md](./DEPLOY.md)**.
 
-6. **Hardening (minimum for public URL)**
-   - Simple auth or allowlist; rate limiting if exposed to internet.
+6. **Hardening** — optional `LESTRADE_APP_PASSWORD` and `LESTRADE_MAX_QUERIES_PER_SESSION`.
 
-7. **README**
-   - Architecture pointer, how to run locally, compliance disclaimer (not investment advice; EDGAR attribution).
+7. **README** — architecture pointer, local run, disclaimer.
 
-**Deliverables:** Public or demo URL (optional); reproducible local run; screenshots for portfolio.
+**Deliverables:** Reproducible local run (done). Public or demo URL and portfolio screenshots remain optional follow-ups.
 
 ---
 
@@ -193,14 +161,14 @@ Step-by-step breakdown aligned with **ARCHITECTURE.md**. Week labels are targets
 | Phase | Depends on |
 |-------|------------|
 | 2 | 1 (parsed filings, CIK, dates) |
-| 3 | 1; 2 optional for enriched text |
-| 4 | 1; 3; 2 optional for SQL/enrichment |
+| 3 | 1; 2 optional for enriched text (v1 chunk text does not use Phase 2) |
+| 4 | 1; 3; Postgres for SQL / universe sidebar |
 | 5 | 4 (and connectivity to DB + vector store) |
 
-**Parallelization:** Phase 2 jobs can run alongside Phase 1 once first filings land. Phase 3 can start on a **subset** of data while Phase 2 backfills. Phase 4 can prototype single-turn RAG before full session state.
+**Parallelization:** Phase 2 jobs can run alongside Phase 1 once first filings land. Phase 3 can embed a subset of sessions while Phase 2 backfills. Local MiniLM RAG can run from Chroma even when Postgres is paused; SQL and the browse tab need a live database.
 
 ---
 
 ## Suggested evaluation set (cross-cutting)
 
-Maintain ~10 benchmark questions: **5 structured** (SQL-leaning) and **5 fuzzy** (RAG-leaning). Score: correct accessions, correct buy/sell and amounts, no hallucinated filings. Re-run after major schema or prompt changes.
+Maintain ~10 benchmark questions: **5 structured** (SQL-leaning) and **5 fuzzy** (RAG-leaning). Score: correct accessions, correct buy/sell and amounts, no hallucinated filings. `scripts/eval_retrieval.py` currently smoke-tests retrieval only; a scored suite is still open.

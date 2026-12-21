@@ -1,6 +1,6 @@
 # Phase 1 — Data contract and EDGAR access strategy
 
-This document is the **normative data contract** for ingestion (Phase 1). It defines grain, identifiers, logical fields, XML mapping expectations, amendment policy, Postgres-oriented types, and a **resilient EDGAR access strategy** compatible with **AWS RDS** and **Amazon MWAA**.
+This document is the **normative data contract** for ingestion (Phase 1). It defines grain, identifiers, logical fields, XML mapping expectations, amendment policy, Postgres-oriented types, and a **resilient EDGAR access strategy**. The current demo runs the same contract on **Docker Airflow + Supabase Postgres**; §9 also records the original **RDS + MWAA** hosting pattern.
 
 **Schema definitions:** versioned SQL lives under **`db/migrations/`** (see **`db/README.md`**); this document summarizes behavior and logical fields—treat migrations as authoritative for DDL.
 
@@ -170,7 +170,7 @@ Typical paths under `ownershipDocument` (exact names must follow current SEC sam
 | Non-derivative rows | `nonDerivativeTable/nonDerivativeTransaction/*` — `transactionDate`, `transactionCoding/transactionCode`, `transactionAmounts/transactionShares`, `transactionAmounts/transactionPricePerShare`, `ownershipNature/directOrIndirectOwnership` |
 | Derivative rows | `derivativeTable/derivativeTransaction/*` (analogous amount/price nodes per spec) |
 
-Footnotes: `footnotes/footnote[@id]`; optional linkage via footnote attributes on child elements.
+Footnotes: `footnotes/footnote[@id]`; linkage via footnote attributes **or** nested `<footnoteId id="..."/>` children on amount nodes. Parser reads Form 4 `<value>` children for dates and codes. If an amount node carries footnote ids, `total_value` is stored as `NULL` rather than `shares * price`.
 
 **Parser requirement:** Defensive `lxml` (or equivalent) with **no silent failure** on unknown tags; collect unknowns in logs for schema drift.
 
@@ -254,8 +254,8 @@ Airflow **Pools** limit concurrent tasks but **do not** enforce requests/second 
 
 Operators and implementers should verify the following (see **[PHASE1_RUNBOOK.md](./PHASE1_RUNBOOK.md)** for DAG order, monitoring SQL, and validation steps):
 
-- Apply **`db/migrations`** in order (**`001` → `007`** for full Phase 2 stack in this repo; Phase 1 filing + universe core is **`001`–`003`**; **`004`** adds ET generated columns; **`005`**–**`007`** add Phase 2 market, Yahoo session profile, and SEC issuer profile — see **`db/README.md`**).
-- Tables present: `filing_raw`, `filing`, `form4_transaction`, `ingestion_errors`; universe: `security_master`, `universe_snapshot` (optional S3 for raw XML per `LESTRADE_RAW_STORAGE`). Phase 2 (optional for core ingest): **`security_daily_prices`**, **`universe_market_context`**, **`universe_company_profile`**, **`issuer_sec_profile`** (see **`docs/PHASE2_DATA.md`**).
+- Apply **`db/migrations`** in order (**`001` → `009`** for the full stack in this repo; Phase 1 filing + universe core is **`001`–`003`**; **`004`** adds ET generated columns; **`005`**–**`007`** add Phase 2 market, Yahoo session profile, and SEC issuer profile; **`008`** embedding bookkeeping; **`009`** pgvector cloud table — see **`db/README.md`**).
+- Tables present: `filing_raw`, `filing`, `form4_transaction`, `ingestion_errors`; universe: `security_master`, `universe_snapshot` (optional S3 for raw XML per `LESTRADE_RAW_STORAGE`). Phase 2 (optional for core ingest): **`security_daily_prices`**, **`universe_market_context`**, **`universe_company_profile`**, **`issuer_sec_profile`** (see **`docs/PHASE2_DATA.md`**). Phase 3/5: **`embedding_index_state`**, **`form4_transaction_embedding`**.
 - **transaction_index** and **total_value** rules documented in §5–§6; implementation in `src/lestrade_ingest/form4_parser.py` and `loader.py`.
 - EDGAR **User-Agent**, **retries/backoff**, **in-process interval**, and Airflow **pool `edgar_http`** on tasks that call SEC.
 - Runbooks: **[PHASE1_RUNBOOK.md](./PHASE1_RUNBOOK.md)** (submissions-based CIK discovery, monitoring, incident notes); optional **master index** backfill remains documented in §9.2 as optional.

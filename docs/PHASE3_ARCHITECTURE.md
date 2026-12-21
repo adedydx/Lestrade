@@ -1,26 +1,30 @@
 # Phase 3 — Embeddings architecture
 
-Normative plan for transaction-level vectors before implementation. Postgres remains **source of truth**; Chroma is a **rebuildable search index**.
+Normative notes for transaction-level vectors. Postgres remains **source of truth**; Chroma (local) and pgvector (cloud) are **rebuildable search indexes**.
 
-Related: [PHASES.md](./PHASES.md) § Phase 3, [ARCHITECTURE.md](./ARCHITECTURE.md) §5 hybrid query, [PHASE2_DATA.md](./PHASE2_DATA.md).
+**Implemented query path:** MiniLM only. Voyage remains in the embed DAG as an optional second collection.
+
+Related: [PHASES.md](./PHASES.md) § Phase 3, [ARCHITECTURE.md](./ARCHITECTURE.md) §5 hybrid query, [PHASE2_DATA.md](./PHASE2_DATA.md), [DEPLOY.md](./DEPLOY.md).
 
 ---
 
-## Locked decisions
+## Decisions
 
 | Topic | Decision |
 |-------|----------|
 | Chunk grain | One vector per **`form4_transaction`** row |
-| Vector ID | `{accession_number}:{transaction_index}` (same in both collections) |
+| Vector ID | `{accession_number}:{transaction_index}` |
 | Chunk text | Deterministic template from `filing` ⋈ `form4_transaction` only (**no** Yahoo/SEC sentence in body) |
-| Embeddings | **Two models, two Chroma collections** (never mix vectors in one collection) |
-| 1 | `all-MiniLM-L6-v2` (local), dim **384**, collection `lestrade_txn_minilm` |
-| 2 | `voyage-finance-2` (API), dim **1024**, collection `lestrade_txn_voyage` |
-| Vector store | **Chroma**, persist dir on **Docker volume** (e.g. `/opt/airflow/chroma`) |
+| Query embedding model | **`all-MiniLM-L6-v2`**, dim **384**, collection **`lestrade_txn_minilm`** |
+| Optional second model | **`voyage-finance-2`**, dim **1024**, collection **`lestrade_txn_voyage`** — skipped by default (`LESTRADE_EMBED_SKIP_VOYAGE=1`) |
+| Local vector store | **Chroma**, Compose bind-mount `./data/chroma` → `/opt/airflow/chroma` |
+| Cloud vector store | Supabase **`form4_transaction_embedding`** (`pgvector`, migration **`009`**); populated by `scripts/sync_chroma_to_pgvector.py` |
 | Bookkeeping | Postgres **`embedding_index_state`** per `(accession, transaction_index, model_id)` |
 | Backfill scope | Transactions for issuers in **`universe_snapshot`** for chosen `trading_date`(s) |
 | `universe_group` metadata | **Option 3** (see below) |
 | Out of scope v1 | Pre-chunk LLM summarization, contextual chunking (LLM), knowledge graph |
+
+Never mix MiniLM and Voyage vectors in one collection or one pgvector `model_id`. The chat UI queries MiniLM only.
 
 ---
 
@@ -57,10 +61,10 @@ HAVING count(*) > 1;
 ## Components
 
 ```text
-Postgres                          Chroma (Docker volume)
-────────                          ──────────────────────
-filing                            lestrade_txn_minilm  (384)
-form4_transaction        ──►      lestrade_txn_voyage  (1024)
+Postgres                          Chroma (./data/chroma)          Cloud (optional)
+────────                          ──────────────────────          ────────────────
+filing                            lestrade_txn_minilm  (384) ──►  form4_transaction_embedding
+form4_transaction        ──►      lestrade_txn_voyage  (1024, optional)
 universe_snapshot                 same IDs, same text/metadata
 embedding_index_state
 ```
@@ -89,36 +93,39 @@ embedding_index_state
 
 ### Airflow DAG
 
-- **`embed_form4_transactions`**: tasks or param for MiniLM then Voyage; batch upsert; commit per batch; pool optional (MiniLM local; Voyage HTTP).
+- **`embed_form4_transactions`**: always runs **`embed_minilm`**. Runs **`embed_voyage`** only when `LESTRADE_EMBED_SKIP_VOYAGE` is `0`. Batch upsert; commit per batch.
 
 ---
 
-## Environment variables (planned)
+## Environment variables
 
 | Variable | Purpose |
 |----------|---------|
-| `LESTRADE_CHROMA_PERSIST_DIR` | Chroma path (Docker volume) |
-| `LESTRADE_EMBEDDING_MODEL` | `all-MiniLM-L6-v2` or `voyage-finance-2` |
-| `LESTRADE_UNIVERSE_TRADING_DATE` | Single session backfill (optional) |
-| `LESTRADE_EMBED_TRADING_DATES` | Comma-separated dates for week backfill (optional) |
-| `VOYAGE_API_KEY` | Voyage embed API |
-| `LESTRADE_EMBED_BATCH_SIZE` | Batch size (default TBD in code) |
+| `LESTRADE_CHROMA_PERSIST_DIR` | Chroma path (`/opt/airflow/chroma` in Compose; `./data/chroma` on the host) |
+| `LESTRADE_UNIVERSE_TRADING_DATE` | Single session backfill |
+| `LESTRADE_EMBED_TRADING_DATES` | Comma-separated dates for multi-day backfill |
+| `LESTRADE_EMBED_SKIP_VOYAGE` | Default `1` (MiniLM only) |
+| `VOYAGE_API_KEY` | Required only when Voyage is enabled |
+| `LESTRADE_EMBED_BATCH_SIZE` | Batch size (default 32) |
+| `LESTRADE_RAG_EMBED_MODEL` | Query-time model; RAG requires MiniLM |
 
 ---
 
-## Implementation order
+## Implementation status
 
-1. Migration **`008_embedding_index_state.sql`**
-2. Package **`src/lestrade_embed/`** (template, metadata, providers, chroma store)
-3. Unit tests (template, Option 3 metadata, content_hash; no live API in CI)
-4. DAG **`embed_form4_transactions`**
-5. Docker volume + `docker-compose.yml` / `airflow.env.example`
-6. **`scripts/eval_retrieval.py`** (fixed question set; both collections)
-7. Runbook section in **`PHASE1_RUNBOOK.md`**
+1. Migration **`008_embedding_index_state.sql`** — done
+2. Package **`src/lestrade_embed/`** — done
+3. Unit tests (template, Option 3 metadata, content_hash) — done
+4. DAG **`embed_form4_transactions`** — done
+5. Compose bind-mount + `airflow.env.example` — done
+6. **`scripts/eval_retrieval.py`** — smoke retrieval (Voyage questions need the optional collection + key)
+7. Runbook section in **`PHASE1_RUNBOOK.md`** — done
+8. Cloud copy: migration **`009`** + **`scripts/sync_chroma_to_pgvector.py`** — code done; run after Supabase is active
 
 ---
 
 ## Phase 4 handoff
 
-- Query uses **same `model_id` and collection** as index.
+- Query uses **MiniLM** and the same 384-d index (Chroma locally, pgvector in the cloud).
 - Structured questions → SQL; fuzzy → metadata filter + vector search + LLM with accession citations.
+- Current RAG metadata filters: ticker, transaction code / buy-sell, `universe_group`, amendment flag. Session date and person filters are applied on the **SQL** path.

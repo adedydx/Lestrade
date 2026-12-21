@@ -50,9 +50,15 @@ def _text_local(parent: etree._Element | None, name: str) -> str | None:
     if parent is None:
         return None
     el = _first_local(parent, name)
-    if el is None or el.text is None:
+    if el is None:
         return None
-    t = el.text.strip()
+    v_el = _first_local(el, "value")
+    raw = (v_el.text if v_el is not None and v_el.text else None) or (
+        el.text.strip() if el.text else None
+    )
+    if raw is None:
+        return None
+    t = raw.strip()
     return t if t else None
 
 
@@ -87,6 +93,10 @@ def _footnote_ids_on(el: etree._Element | None) -> list[str]:
         v = el.get(attr)
         if v:
             out.append(v)
+    for node in el.xpath(".//*[local-name()='footnoteId']"):
+        fid = (node.get("id") or "").strip()
+        if fid:
+            out.append(fid)
     return out
 
 
