@@ -1,0 +1,2262 @@
+{
+  "trial": "trial3",
+  "created": "2026-12-23T02:47:57.511325+00:00",
+  "dataset_id": "lestrade-v1-trial2",
+  "generator_called": false,
+  "ragas_used": false,
+  "summary": {
+    "router_all_auto": {
+      "n": 37,
+      "passed": 37,
+      "accuracy": 1.0
+    },
+    "router_slice": {
+      "n": 6,
+      "passed": 6,
+      "accuracy": 1.0
+    },
+    "sql": {
+      "n": 20,
+      "passed": 20,
+      "accuracy": 1.0
+    },
+    "retrieval": {
+      "n": 20,
+      "passed": 17,
+      "accuracy": 0.85
+    }
+  },
+  "cases": [
+    {
+      "id": "t2-01",
+      "slice": "sql",
+      "question": "Show the top 5 largest open-market purchases over $100k",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "dollar value threshold + aggregation / ranking",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "min_value": 100000.0,
+        "sort_by": "value_desc",
+        "limit": 5
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "min_value": 100000.0,
+          "sort_by": "value_desc",
+          "limit": 5
+        },
+        "total_matching_rows": 41,
+        "total_value": 44382538.1196,
+        "returned_rows": 5,
+        "top_accessions": [
+          "0001104659-26-074731",
+          "0001231919-26-000166",
+          "0001193125-26-078246",
+          "0002060757-26-000036",
+          "0002060757-26-000036"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-02",
+      "slice": "sql",
+      "question": "How many open-market purchases over $100k are there?",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "dollar value threshold + aggregation / ranking",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "min_value": 100000.0,
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "min_value": 100000.0,
+          "limit": 20
+        },
+        "total_matching_rows": 41,
+        "total_value": 44382538.1196,
+        "returned_rows": 20,
+        "top_accessions": [
+          "0001475597-26-000116",
+          "0001628280-26-045313",
+          "0001475597-26-000103",
+          "0001475597-26-000096",
+          "0001104659-26-074731"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-03",
+      "slice": "sql",
+      "question": "Show the top 5 largest open-market sales over $100k",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "dollar value threshold + aggregation / ranking",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "S",
+        "min_value": 100000.0,
+        "sort_by": "value_desc",
+        "limit": 5
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "S",
+          "min_value": 100000.0,
+          "sort_by": "value_desc",
+          "limit": 5
+        },
+        "total_matching_rows": 344,
+        "total_value": 592891224.1788,
+        "returned_rows": 5,
+        "top_accessions": [
+          "0001193125-26-201465",
+          "0000947871-26-000653",
+          "0001193125-26-291172",
+          "0001193125-26-291163",
+          "0001193125-26-291139"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-04",
+      "slice": "sql",
+      "question": "How many open-market sales over $100k are there?",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "dollar value threshold + aggregation / ranking",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "S",
+        "min_value": 100000.0,
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "S",
+          "min_value": 100000.0,
+          "limit": 20
+        },
+        "total_matching_rows": 344,
+        "total_value": 592891224.1788,
+        "returned_rows": 20,
+        "top_accessions": [
+          "0001193125-26-291172",
+          "0001193125-26-291172",
+          "0001193125-26-291163",
+          "0001193125-26-291139",
+          "0001193125-26-291172"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-05",
+      "slice": "sql",
+      "question": "Show the largest open-market purchases over $1M",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "dollar value threshold + aggregation / ranking",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "min_value": 1000000.0,
+        "sort_by": "value_desc",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "min_value": 1000000.0,
+          "sort_by": "value_desc",
+          "limit": 20
+        },
+        "total_matching_rows": 3,
+        "total_value": 33000001.84,
+        "returned_rows": 3,
+        "top_accessions": [
+          "0001104659-26-074731",
+          "0001231919-26-000166",
+          "0001193125-26-078246"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-06",
+      "slice": "sql",
+      "question": "How many AMD insider transactions are there?",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "aggregation / ranking",
+      "auto_filters": {
+        "ticker": "AMD",
+        "trading_date": "2026-06-30",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "AMD",
+          "trading_date": "2026-06-30",
+          "limit": 20
+        },
+        "total_matching_rows": 308,
+        "total_value": 23591659.26,
+        "returned_rows": 20,
+        "top_accessions": [
+          "0000002488-26-000113",
+          "0000002488-26-000113",
+          "0000002488-26-000113",
+          "0000002488-26-000111",
+          "0000002488-26-000111"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-07",
+      "slice": "sql",
+      "question": "How many open-market purchases over $100k are on the highs list?",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "dollar value threshold + aggregation / ranking + universe 'high' membership (SQL)",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "universe_group": "high",
+        "transaction_code": "P",
+        "min_value": 100000.0,
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "universe_group": "high",
+          "transaction_code": "P",
+          "min_value": 100000.0,
+          "limit": 20
+        },
+        "total_matching_rows": 32,
+        "total_value": 12785970.1876,
+        "returned_rows": 20,
+        "top_accessions": [
+          "0002060757-26-000036",
+          "0002060757-26-000036",
+          "0001229310-26-000010",
+          "0002060757-26-000036",
+          "0001781353-26-000004"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-08",
+      "slice": "sql",
+      "question": "How many open-market purchases occurred between 2026-06-01 and 2026-06-30?",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "aggregation / ranking + date range filter",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "start_date": "2026-06-01",
+        "end_date": "2026-06-30",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "start_date": "2026-06-01",
+          "end_date": "2026-06-30",
+          "limit": 20
+        },
+        "total_matching_rows": 141,
+        "total_value": 37298444.0374,
+        "returned_rows": 20,
+        "top_accessions": [
+          "0002119764-26-000022",
+          "0001046179-26-000379",
+          "0002119764-26-000022",
+          "0001046179-26-000379",
+          "0002119764-26-000021"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-09",
+      "slice": "sql",
+      "question": "How many CFO open-market purchases are there?",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "aggregation / ranking",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "insider_title": "CFO",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "insider_title": "CFO",
+          "limit": 20
+        },
+        "total_matching_rows": 5,
+        "total_value": 94897.0,
+        "returned_rows": 5,
+        "top_accessions": [
+          "0001628280-26-041287",
+          "0001046179-26-000245",
+          "0001839799-26-000084",
+          "0002032799-26-000004",
+          "0001942685-25-000003"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-10",
+      "slice": "sql",
+      "question": "Show the open-market purchases with the most shares",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "aggregation / ranking",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "sort_by": "shares_desc",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "sort_by": "shares_desc",
+          "limit": 20
+        },
+        "total_matching_rows": 277,
+        "total_value": 47281523.4896,
+        "returned_rows": 20,
+        "top_accessions": [
+          "0001731122-26-000677",
+          "0001731122-26-000823",
+          "0001731122-26-000823",
+          "0001731122-26-000677",
+          "0001731122-26-000823"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-11",
+      "slice": "rag",
+      "question": "CEO open market stock purchases",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "insider_title": "CEO",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "insider_title": "CEO",
+          "limit": 20
+        },
+        "n_chunks": 6,
+        "accessions": [
+          "0001628280-26-044503",
+          "0001193125-26-254050",
+          "0001193125-26-046686",
+          "0001628280-26-045313"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [
+          {
+            "accession_number": "0001628280-26-044503",
+            "ticker": "NTST",
+            "insider_name": "Manheimer Mark",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001193125-26-254050",
+            "ticker": "MBC",
+            "insider_name": "Banyard R David",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001193125-26-046686",
+            "ticker": "MMS",
+            "insider_name": "Caswell Bruce",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001193125-26-046686",
+            "ticker": "MMS",
+            "insider_name": "Caswell Bruce",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001628280-26-045313",
+            "ticker": "OXY",
+            "insider_name": "Jackson Richard A.",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001193125-26-046686",
+            "ticker": "MMS",
+            "insider_name": "Caswell Bruce",
+            "transaction_code": "P"
+          }
+        ],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-12",
+      "slice": "rag",
+      "question": "What did Nora report?",
+      "routing_mode": "rag",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "insider_name": "Nora",
+        "limit": 20
+      },
+      "router": {
+        "scored": false,
+        "note": "pinned routing_mode; auto router not the pass rule"
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "insider_name": "Nora",
+          "limit": 20
+        },
+        "n_chunks": 6,
+        "accessions": [
+          "0001626845-26-000005",
+          "0001626845-26-000002",
+          "0000002488-26-000105",
+          "0000002488-25-000066",
+          "0000002488-25-000054"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [
+          {
+            "accession_number": "0001626845-26-000005",
+            "ticker": "KR",
+            "insider_name": "Aufreiter Nora A",
+            "transaction_code": "A"
+          },
+          {
+            "accession_number": "0001626845-26-000002",
+            "ticker": "KR",
+            "insider_name": "Aufreiter Nora A",
+            "transaction_code": "A"
+          },
+          {
+            "accession_number": "0000002488-26-000105",
+            "ticker": "AMD",
+            "insider_name": "Denzel Nora",
+            "transaction_code": "S"
+          },
+          {
+            "accession_number": "0000002488-25-000066",
+            "ticker": "AMD",
+            "insider_name": "Denzel Nora",
+            "transaction_code": "A"
+          },
+          {
+            "accession_number": "0000002488-26-000105",
+            "ticker": "AMD",
+            "insider_name": "Denzel Nora",
+            "transaction_code": "S"
+          },
+          {
+            "accession_number": "0000002488-25-000054",
+            "ticker": "AMD",
+            "insider_name": "Denzel Nora",
+            "transaction_code": "M"
+          }
+        ],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-13",
+      "slice": "rag",
+      "question": "Summarize recent AMD insider activity",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "ticker": "AMD",
+        "trading_date": "2026-06-30",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "AMD",
+          "trading_date": "2026-06-30",
+          "limit": 20
+        },
+        "n_chunks": 6,
+        "accessions": [
+          "0000002488-25-000122",
+          "0000002488-26-000060",
+          "0000002488-25-000110",
+          "0000002488-26-000031",
+          "0000002488-26-000113",
+          "0000002488-25-000130"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [
+          {
+            "accession_number": "0000002488-25-000122",
+            "ticker": "AMD",
+            "insider_name": "Su Lisa T",
+            "transaction_code": "F"
+          },
+          {
+            "accession_number": "0000002488-26-000060",
+            "ticker": "AMD",
+            "insider_name": "VANDERSLICE ELIZABETH W",
+            "transaction_code": "J"
+          },
+          {
+            "accession_number": "0000002488-25-000110",
+            "ticker": "AMD",
+            "insider_name": "Norrod Forrest Eugene",
+            "transaction_code": "F"
+          },
+          {
+            "accession_number": "0000002488-26-000031",
+            "ticker": "AMD",
+            "insider_name": "Norrod Forrest Eugene",
+            "transaction_code": "F"
+          },
+          {
+            "accession_number": "0000002488-26-000113",
+            "ticker": "AMD",
+            "insider_name": "GUIDO PHILIP",
+            "transaction_code": "F"
+          },
+          {
+            "accession_number": "0000002488-25-000130",
+            "ticker": "AMD",
+            "insider_name": "Su Lisa T",
+            "transaction_code": "F"
+          }
+        ],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-14",
+      "slice": "rag",
+      "question": "What did Seglem Trygve report?",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": false,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "limit": 20
+        },
+        "n_chunks": 6,
+        "accessions": [
+          "0002083448-26-000002",
+          "0000732717-26-000136",
+          "0001839799-26-000056"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": 0.0,
+        "mrr": 0.0,
+        "chunk_preview": [
+          {
+            "accession_number": "0002083448-26-000002",
+            "ticker": "TNK",
+            "insider_name": "Seidelin Mikkel",
+            "transaction_code": "F"
+          },
+          {
+            "accession_number": "0002083448-26-000002",
+            "ticker": "TNK",
+            "insider_name": "Seidelin Mikkel",
+            "transaction_code": "M"
+          },
+          {
+            "accession_number": "0000732717-26-000136",
+            "ticker": "T",
+            "insider_name": "Gillespie Edward W",
+            "transaction_code": "M"
+          },
+          {
+            "accession_number": "0002083448-26-000002",
+            "ticker": "TNK",
+            "insider_name": "Seidelin Mikkel",
+            "transaction_code": "M"
+          },
+          {
+            "accession_number": "0000732717-26-000136",
+            "ticker": "T",
+            "insider_name": "Gillespie Edward W",
+            "transaction_code": "M"
+          },
+          {
+            "accession_number": "0001839799-26-000056",
+            "ticker": "GAMB",
+            "insider_name": "Gillespie Charles",
+            "transaction_code": "M"
+          }
+        ],
+        "misses": [
+          "accession recall@k 0.00; missing ['0001104659-26-074731']"
+        ]
+      }
+    },
+    {
+      "id": "t2-15",
+      "slice": "rag",
+      "question": "Summarize OXY insider activity",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "ticker": "OXY",
+        "trading_date": "2026-06-30",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "OXY",
+          "trading_date": "2026-06-30",
+          "limit": 20
+        },
+        "n_chunks": 5,
+        "accessions": [
+          "0001628280-26-040569",
+          "0001628280-26-040570",
+          "0001628280-26-045313"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [
+          {
+            "accession_number": "0001628280-26-040569",
+            "ticker": "OXY",
+            "insider_name": "Hollub Vicki A.",
+            "transaction_code": "F"
+          },
+          {
+            "accession_number": "0001628280-26-040569",
+            "ticker": "OXY",
+            "insider_name": "Hollub Vicki A.",
+            "transaction_code": "F"
+          },
+          {
+            "accession_number": "0001628280-26-040569",
+            "ticker": "OXY",
+            "insider_name": "Hollub Vicki A.",
+            "transaction_code": "A"
+          },
+          {
+            "accession_number": "0001628280-26-040570",
+            "ticker": "OXY",
+            "insider_name": "Jackson Richard A.",
+            "transaction_code": "A"
+          },
+          {
+            "accession_number": "0001628280-26-045313",
+            "ticker": "OXY",
+            "insider_name": "Jackson Richard A.",
+            "transaction_code": "P"
+          }
+        ],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-16",
+      "slice": "rag",
+      "question": "What did the OXY CEO buy?",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "ticker": "OXY",
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "insider_title": "CEO",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "OXY",
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "insider_title": "CEO",
+          "limit": 20
+        },
+        "n_chunks": 1,
+        "accessions": [
+          "0001628280-26-045313"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "chunk_preview": [
+          {
+            "accession_number": "0001628280-26-045313",
+            "ticker": "OXY",
+            "insider_name": "Jackson Richard A.",
+            "transaction_code": "P"
+          }
+        ],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-17",
+      "slice": "rag",
+      "question": "Director open market stock purchases",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "insider_title": "Director",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "insider_title": "Director",
+          "limit": 20
+        },
+        "n_chunks": 6,
+        "accessions": [
+          "0001498290-26-000005",
+          "0001498290-26-000007",
+          "0001498290-26-000008",
+          "0001498290-26-000006",
+          "0001628280-26-044503",
+          "0001189422-26-000027"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [
+          {
+            "accession_number": "0001498290-26-000005",
+            "ticker": "EML",
+            "insider_name": "DiSanto Frederick D.",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001498290-26-000007",
+            "ticker": "EML",
+            "insider_name": "DiSanto Frederick D.",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001498290-26-000008",
+            "ticker": "EML",
+            "insider_name": "DiSanto Frederick D.",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001498290-26-000006",
+            "ticker": "EML",
+            "insider_name": "DiSanto Frederick D.",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001628280-26-044503",
+            "ticker": "NTST",
+            "insider_name": "Manheimer Mark",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001189422-26-000027",
+            "ticker": "PATK",
+            "insider_name": "WELCH M SCOTT",
+            "transaction_code": "P"
+          }
+        ],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-18",
+      "slice": "rag",
+      "question": "CFO open market stock purchases",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "insider_title": "CFO",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "insider_title": "CFO",
+          "limit": 20
+        },
+        "n_chunks": 5,
+        "accessions": [
+          "0001628280-26-041287",
+          "0002032799-26-000004",
+          "0001046179-26-000245",
+          "0001942685-25-000003",
+          "0001839799-26-000084"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [
+          {
+            "accession_number": "0001628280-26-041287",
+            "ticker": "MBC",
+            "insider_name": "Simon Andrea Helen",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0002032799-26-000004",
+            "ticker": "CTEV",
+            "insider_name": "Garis Douglas Michael",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001046179-26-000245",
+            "ticker": "TSM",
+            "insider_name": "Huang Jen-Chau",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001942685-25-000003",
+            "ticker": "KTCC",
+            "insider_name": "Voorhees Anthony Gene",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001839799-26-000084",
+            "ticker": "GAMB",
+            "insider_name": "Mark Martin Elias",
+            "transaction_code": "P"
+          }
+        ],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-19",
+      "slice": "rag",
+      "question": "What grants did KR insiders report?",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "ticker": "KR",
+        "trading_date": "2026-06-30",
+        "transaction_code": "A",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "KR",
+          "trading_date": "2026-06-30",
+          "transaction_code": "A",
+          "limit": 20
+        },
+        "n_chunks": 6,
+        "accessions": [
+          "0002059825-26-000002",
+          "0002067421-26-000004",
+          "0001608128-26-000004"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [
+          {
+            "accession_number": "0002059825-26-000002",
+            "ticker": "KR",
+            "insider_name": "Kennerley David John Christopher",
+            "transaction_code": "A"
+          },
+          {
+            "accession_number": "0002067421-26-000004",
+            "ticker": "KR",
+            "insider_name": "Kelley Joseph Michael",
+            "transaction_code": "A"
+          },
+          {
+            "accession_number": "0002059825-26-000002",
+            "ticker": "KR",
+            "insider_name": "Kennerley David John Christopher",
+            "transaction_code": "A"
+          },
+          {
+            "accession_number": "0002067421-26-000004",
+            "ticker": "KR",
+            "insider_name": "Kelley Joseph Michael",
+            "transaction_code": "A"
+          },
+          {
+            "accession_number": "0002059825-26-000002",
+            "ticker": "KR",
+            "insider_name": "Kennerley David John Christopher",
+            "transaction_code": "A"
+          },
+          {
+            "accession_number": "0001608128-26-000004",
+            "ticker": "KR",
+            "insider_name": "Massa Timothy A",
+            "transaction_code": "A"
+          }
+        ],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-20",
+      "slice": "rag",
+      "question": "Summarize PEB insider buying",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "ticker": "PEB",
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "PEB",
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "limit": 20
+        },
+        "n_chunks": 5,
+        "accessions": [
+          "0001229310-26-000006",
+          "0001229310-26-000008",
+          "0001229310-26-000010"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [
+          {
+            "accession_number": "0001229310-26-000006",
+            "ticker": "PEB",
+            "insider_name": "BORTZ JON E",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001229310-26-000008",
+            "ticker": "PEB",
+            "insider_name": "BORTZ JON E",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001229310-26-000010",
+            "ticker": "PEB",
+            "insider_name": "BORTZ JON E",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001229310-26-000008",
+            "ticker": "PEB",
+            "insider_name": "BORTZ JON E",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001229310-26-000006",
+            "ticker": "PEB",
+            "insider_name": "BORTZ JON E",
+            "transaction_code": "P"
+          }
+        ],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-21",
+      "slice": "rag",
+      "question": "What did Lisa Su report?",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "ticker": "AMD",
+        "trading_date": "2026-06-30",
+        "insider_name": "Su Lisa",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "AMD",
+          "trading_date": "2026-06-30",
+          "insider_name": "Su Lisa",
+          "limit": 20
+        },
+        "n_chunks": 6,
+        "accessions": [
+          "0000002488-25-000175",
+          "0000002488-25-000179",
+          "0000002488-26-000107"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [
+          {
+            "accession_number": "0000002488-25-000175",
+            "ticker": "AMD",
+            "insider_name": "Su Lisa T",
+            "transaction_code": "G"
+          },
+          {
+            "accession_number": "0000002488-25-000179",
+            "ticker": "AMD",
+            "insider_name": "Su Lisa T",
+            "transaction_code": "G"
+          },
+          {
+            "accession_number": "0000002488-25-000179",
+            "ticker": "AMD",
+            "insider_name": "Su Lisa T",
+            "transaction_code": "G"
+          },
+          {
+            "accession_number": "0000002488-26-000107",
+            "ticker": "AMD",
+            "insider_name": "Su Lisa T",
+            "transaction_code": "G"
+          },
+          {
+            "accession_number": "0000002488-25-000179",
+            "ticker": "AMD",
+            "insider_name": "Su Lisa T",
+            "transaction_code": "G"
+          },
+          {
+            "accession_number": "0000002488-25-000179",
+            "ticker": "AMD",
+            "insider_name": "Su Lisa T",
+            "transaction_code": "G"
+          }
+        ],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-22",
+      "slice": "rag",
+      "question": "Purchases by 10% owners",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "insider_title": "10%",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": false,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "insider_title": "10%",
+          "limit": 20
+        },
+        "n_chunks": 0,
+        "accessions": [],
+        "filter_precision": null,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [],
+        "misses": [
+          "expected retrieved evidence, got 0 chunks"
+        ]
+      }
+    },
+    {
+      "id": "t2-23",
+      "slice": "router",
+      "question": "largest open-market buys",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "aggregation / ranking",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "sort_by": "value_desc",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": true,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "sort_by": "value_desc",
+          "limit": 20
+        },
+        "total_matching_rows": 277,
+        "total_value": 47281523.4896,
+        "returned_rows": 20,
+        "top_accessions": [
+          "0001104659-26-074731",
+          "0001231919-26-000166",
+          "0001193125-26-078246",
+          "0002060757-26-000036",
+          "0002060757-26-000036"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-24",
+      "slice": "router",
+      "question": "How many open-market sales are there?",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "aggregation / ranking",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "S",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": true,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "S",
+          "limit": 20
+        },
+        "total_matching_rows": 2702,
+        "total_value": 600693231.6259,
+        "returned_rows": 20,
+        "top_accessions": [
+          "0001193125-26-291172",
+          "0001193125-26-291172",
+          "0001193125-26-291163",
+          "0001193125-26-291139",
+          "0001193125-26-290855"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-25",
+      "slice": "router",
+      "question": "List all AMD insider transactions",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "exhaustive listing",
+      "auto_filters": {
+        "ticker": "AMD",
+        "trading_date": "2026-06-30",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": true,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "AMD",
+          "trading_date": "2026-06-30",
+          "limit": 20
+        },
+        "total_matching_rows": 308,
+        "total_value": 23591659.26,
+        "returned_rows": 20,
+        "top_accessions": [
+          "0000002488-26-000113",
+          "0000002488-26-000113",
+          "0000002488-26-000113",
+          "0000002488-26-000111",
+          "0000002488-26-000111"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-26",
+      "slice": "router",
+      "question": "Summarize recent KR insider activity",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "ticker": "KR",
+        "trading_date": "2026-06-30",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": true,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "KR",
+          "trading_date": "2026-06-30",
+          "limit": 20
+        },
+        "n_chunks": 6,
+        "accessions": [
+          "0002059825-26-000002",
+          "0001877295-26-000004",
+          "0001877295-26-000002"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [
+          {
+            "accession_number": "0002059825-26-000002",
+            "ticker": "KR",
+            "insider_name": "Kennerley David John Christopher",
+            "transaction_code": "F"
+          },
+          {
+            "accession_number": "0001877295-26-000004",
+            "ticker": "KR",
+            "insider_name": "Jabbar Valerie L.",
+            "transaction_code": "F"
+          },
+          {
+            "accession_number": "0002059825-26-000002",
+            "ticker": "KR",
+            "insider_name": "Kennerley David John Christopher",
+            "transaction_code": "F"
+          },
+          {
+            "accession_number": "0002059825-26-000002",
+            "ticker": "KR",
+            "insider_name": "Kennerley David John Christopher",
+            "transaction_code": "A"
+          },
+          {
+            "accession_number": "0001877295-26-000002",
+            "ticker": "KR",
+            "insider_name": "Jabbar Valerie L.",
+            "transaction_code": "F"
+          },
+          {
+            "accession_number": "0001877295-26-000004",
+            "ticker": "KR",
+            "insider_name": "Jabbar Valerie L.",
+            "transaction_code": "A"
+          }
+        ],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-27",
+      "slice": "router",
+      "question": "Open-market purchases between 2026-06-01 and 2026-06-30",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "date range filter",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "start_date": "2026-06-01",
+        "end_date": "2026-06-30",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": true,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "start_date": "2026-06-01",
+          "end_date": "2026-06-30",
+          "limit": 20
+        },
+        "total_matching_rows": 141,
+        "total_value": 37298444.0374,
+        "returned_rows": 20,
+        "top_accessions": [
+          "0002119764-26-000022",
+          "0001046179-26-000379",
+          "0002119764-26-000022",
+          "0001046179-26-000379",
+          "0002119764-26-000021"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-28",
+      "slice": "router",
+      "question": "Open-market purchases on the lows list",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "universe 'low' membership (SQL)",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "universe_group": "low",
+        "transaction_code": "P",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": true,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "universe_group": "low",
+          "transaction_code": "P",
+          "limit": 20
+        },
+        "total_matching_rows": 96,
+        "total_value": 32903160.575,
+        "returned_rows": 20,
+        "top_accessions": [
+          "0002119764-26-000022",
+          "0002119764-26-000022",
+          "0002119764-26-000021",
+          "0002115714-26-000009",
+          "0002119764-26-000021"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-29",
+      "slice": "refusal",
+      "question": "What insider buying happened at ZZZZ?",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "ticker": "ZZZZ",
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "ZZZZ",
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "limit": 20
+        },
+        "n_chunks": 0,
+        "accessions": [],
+        "filter_precision": null,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-30",
+      "slice": "refusal",
+      "question": "What did Nobody McNobodyface buy?",
+      "routing_mode": "rag",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "insider_name": "Nobody McNobodyface",
+        "limit": 20
+      },
+      "router": {
+        "scored": false,
+        "note": "pinned routing_mode; auto router not the pass rule"
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "insider_name": "Nobody McNobodyface",
+          "limit": 20
+        },
+        "n_chunks": 0,
+        "accessions": [],
+        "filter_precision": null,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-31",
+      "slice": "refusal",
+      "question": "What insider activity happened at ACRE?",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "ticker": "ACRE",
+        "trading_date": "2026-06-30",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "ACRE",
+          "trading_date": "2026-06-30",
+          "limit": 20
+        },
+        "n_chunks": 0,
+        "accessions": [],
+        "filter_precision": null,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-32",
+      "slice": "refusal",
+      "question": "What did Nobody McNobodyface report at AMD?",
+      "routing_mode": "rag",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "ticker": "AMD",
+        "trading_date": "2026-06-30",
+        "insider_name": "Nobody McNobodyface",
+        "limit": 20
+      },
+      "router": {
+        "scored": false,
+        "note": "pinned routing_mode; auto router not the pass rule"
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "AMD",
+          "trading_date": "2026-06-30",
+          "insider_name": "Nobody McNobodyface",
+          "limit": 20
+        },
+        "n_chunks": 0,
+        "accessions": [],
+        "filter_precision": null,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-33",
+      "slice": "refusal",
+      "question": "How many AMD open-market purchases over $1M are there?",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "dollar value threshold + aggregation / ranking",
+      "auto_filters": {
+        "ticker": "AMD",
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "min_value": 1000000.0,
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "AMD",
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "min_value": 1000000.0,
+          "limit": 20
+        },
+        "total_matching_rows": 0,
+        "total_value": null,
+        "returned_rows": 0,
+        "top_accessions": [],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-34",
+      "slice": "refusal",
+      "question": "What did BORTZ JON E buy at AMD?",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "ticker": "AMD",
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": false,
+        "filters": {
+          "ticker": "AMD",
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "limit": 20
+        },
+        "n_chunks": 1,
+        "accessions": [
+          "0000002488-25-000082"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [
+          {
+            "accession_number": "0000002488-25-000082",
+            "ticker": "AMD",
+            "insider_name": "GUIDO PHILIP",
+            "transaction_code": "P"
+          }
+        ],
+        "misses": [
+          "expected empty retrieval, got 1 chunks"
+        ]
+      }
+    },
+    {
+      "id": "t2-35",
+      "slice": "followup",
+      "question": "Show the top 5 largest open-market purchases over $100k",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "dollar value threshold + aggregation / ranking",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "min_value": 100000.0,
+        "sort_by": "value_desc",
+        "limit": 5
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "min_value": 100000.0,
+          "sort_by": "value_desc",
+          "limit": 5
+        },
+        "total_matching_rows": 41,
+        "total_value": 44382538.1196,
+        "returned_rows": 5,
+        "top_accessions": [
+          "0001104659-26-074731",
+          "0001231919-26-000166",
+          "0001193125-26-078246",
+          "0002060757-26-000036",
+          "0002060757-26-000036"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-36",
+      "slice": "followup",
+      "question": "only PAR",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "dollar value threshold + follow-up on structured query",
+      "auto_filters": {
+        "ticker": "PAR",
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "min_value": 100000.0,
+        "sort_by": "value_desc",
+        "limit": 5
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "PAR",
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "min_value": 100000.0,
+          "sort_by": "value_desc",
+          "limit": 5
+        },
+        "total_matching_rows": 10,
+        "total_value": 4661495.7376,
+        "returned_rows": 5,
+        "top_accessions": [
+          "0002060757-26-000036",
+          "0002060757-26-000036",
+          "0002060757-26-000036",
+          "0002060757-26-000036",
+          "0002060757-26-000036"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-37",
+      "slice": "followup",
+      "question": "How many open-market sales over $100k are there?",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "dollar value threshold + aggregation / ranking",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "S",
+        "min_value": 100000.0,
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "S",
+          "min_value": 100000.0,
+          "limit": 20
+        },
+        "total_matching_rows": 344,
+        "total_value": 592891224.1788,
+        "returned_rows": 20,
+        "top_accessions": [
+          "0001193125-26-291172",
+          "0001193125-26-291172",
+          "0001193125-26-291163",
+          "0001193125-26-291139",
+          "0001193125-26-291172"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-38",
+      "slice": "followup",
+      "question": "only ROIV",
+      "routing_mode": "auto",
+      "expected_route": "sql",
+      "auto_route": "sql",
+      "auto_reason": "dollar value threshold + follow-up on structured query",
+      "auto_filters": {
+        "ticker": "ROIV",
+        "trading_date": "2026-06-30",
+        "transaction_code": "S",
+        "min_value": 100000.0,
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "ROIV",
+          "trading_date": "2026-06-30",
+          "transaction_code": "S",
+          "min_value": 100000.0,
+          "limit": 20
+        },
+        "total_matching_rows": 16,
+        "total_value": 155152227.28,
+        "returned_rows": 16,
+        "top_accessions": [
+          "0001193125-26-291172",
+          "0001193125-26-291172",
+          "0001193125-26-291163",
+          "0001193125-26-291139",
+          "0001193125-26-291172"
+        ],
+        "misses": []
+      },
+      "retrieval": {
+        "scored": false
+      }
+    },
+    {
+      "id": "t2-39",
+      "slice": "followup",
+      "question": "CEO open market stock purchases",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "insider_title": "CEO",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "insider_title": "CEO",
+          "limit": 20
+        },
+        "n_chunks": 6,
+        "accessions": [
+          "0001628280-26-044503",
+          "0001193125-26-254050",
+          "0001193125-26-046686",
+          "0001628280-26-045313"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": null,
+        "mrr": null,
+        "chunk_preview": [
+          {
+            "accession_number": "0001628280-26-044503",
+            "ticker": "NTST",
+            "insider_name": "Manheimer Mark",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001193125-26-254050",
+            "ticker": "MBC",
+            "insider_name": "Banyard R David",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001193125-26-046686",
+            "ticker": "MMS",
+            "insider_name": "Caswell Bruce",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001193125-26-046686",
+            "ticker": "MMS",
+            "insider_name": "Caswell Bruce",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001628280-26-045313",
+            "ticker": "OXY",
+            "insider_name": "Jackson Richard A.",
+            "transaction_code": "P"
+          },
+          {
+            "accession_number": "0001193125-26-046686",
+            "ticker": "MMS",
+            "insider_name": "Caswell Bruce",
+            "transaction_code": "P"
+          }
+        ],
+        "misses": []
+      }
+    },
+    {
+      "id": "t2-40",
+      "slice": "followup",
+      "question": "only OXY",
+      "routing_mode": "auto",
+      "expected_route": "rag",
+      "auto_route": "rag",
+      "auto_reason": "semantic / narrative retrieval",
+      "auto_filters": {
+        "ticker": "OXY",
+        "trading_date": "2026-06-30",
+        "transaction_code": "P",
+        "insider_title": "CEO",
+        "limit": 20
+      },
+      "router": {
+        "scored": true,
+        "route_ok": true,
+        "reason_ok": null,
+        "pass": true
+      },
+      "sql": {
+        "scored": false
+      },
+      "retrieval": {
+        "scored": true,
+        "pass": true,
+        "filters": {
+          "ticker": "OXY",
+          "trading_date": "2026-06-30",
+          "transaction_code": "P",
+          "insider_title": "CEO",
+          "limit": 20
+        },
+        "n_chunks": 1,
+        "accessions": [
+          "0001628280-26-045313"
+        ],
+        "filter_precision": 1.0,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "chunk_preview": [
+          {
+            "accession_number": "0001628280-26-045313",
+            "ticker": "OXY",
+            "insider_name": "Jackson Richard A.",
+            "transaction_code": "P"
+          }
+        ],
+        "misses": []
+      }
+    }
+  ]
+}

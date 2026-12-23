@@ -1,0 +1,644 @@
+{
+  "dataset_id": "lestrade-v1-trial2",
+  "version": "1.0.1",
+  "created": "2026-12-22",
+  "freeze": {
+    "git_tag": "v1.0.0",
+    "commit": "68c2161",
+    "session": "2026-06-30",
+    "embed_model": "all-MiniLM-L6-v2",
+    "generator": "llama3.2"
+  },
+  "scoring_notes": {
+    "gold_from_question": "Required evidence follows the question wording and sidebar filters. Do not require largest or complete lists unless the question asks for them.",
+    "rag_chunk_ids": "Exact MiniLM chunk IDs are not the pass rule. Score filter satisfaction, forbidden evidence, and must-include accessions only on specific lookups.",
+    "reference_answer": "Gold the facts, citations, refusals, and forbidden claims. Do not require one canonical llama3.2 paragraph.",
+    "sql_thresholds": "V1 maps 'over $X' to min_value X and SQL uses total_value >= X.",
+    "sql_session_membership": "V1 SQL counts a transaction once when any session universe row matches. Do not INNER JOIN universe_snapshot, because a filing can match two session rows that share a CIK.",
+    "delivered_answer": "Score the delivered answer. Record SQL fallback separately."
+  },
+  "cases": [
+    {
+      "id": "t2-01",
+      "slice": "sql",
+      "seed_from": "t1-01",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "Show the top 5 largest open-market purchases over $100k",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "P", "min_value": 100000, "sort_by": "value_desc", "limit": 5},
+        "transaction_code": "P",
+        "total_matching_rows": 41,
+        "total_value": 44382538.12,
+        "top_rows": [
+          {"ticker": "KNOP", "insider_name": "Seglem Trygve", "total_value": 25000000, "accession_number": "0001104659-26-074731"},
+          {"ticker": "KLRS", "insider_name": "AKKARAJU SRINIVAS", "total_value": 5000005.74, "accession_number": "0001231919-26-000166"},
+          {"ticker": "CADL", "insider_name": "Manning Paul B", "total_value": 2999996.1, "accession_number": "0001193125-26-078246"}
+        ]
+      },
+      "answer_requirements": {"citations_required": true, "must_bind_totals_to_claimed_rows": true}
+    },
+    {
+      "id": "t2-02",
+      "slice": "sql",
+      "seed_from": "t1-02",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "How many open-market purchases over $100k are there?",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "P", "min_value": 100000},
+        "transaction_code": "P",
+        "total_matching_rows": 41,
+        "total_value": 44382538.12
+      },
+      "answer_requirements": {"must_state_count": 41, "citations_required": true}
+    },
+    {
+      "id": "t2-03",
+      "slice": "sql",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "Show the top 5 largest open-market sales over $100k",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "S", "min_value": 100000, "sort_by": "value_desc", "limit": 5},
+        "transaction_code": "S",
+        "total_matching_rows": 344,
+        "total_value": 592891224.18,
+        "top_rows": [
+          {"ticker": "CNXC", "insider_name": "Groupe Bruxelles Lambert", "total_value": 133500000, "accession_number": "0001193125-26-201465"},
+          {"ticker": "ELVN", "insider_name": "ORBIMED ADVISORS LLC", "total_value": 35715149.12, "accession_number": "0000947871-26-000653"}
+        ]
+      },
+      "answer_requirements": {"citations_required": true, "must_not_call_sales_buys": true}
+    },
+    {
+      "id": "t2-04",
+      "slice": "sql",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "How many open-market sales over $100k are there?",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "S", "min_value": 100000},
+        "transaction_code": "S",
+        "total_matching_rows": 344,
+        "total_value": 592891224.18
+      },
+      "answer_requirements": {"must_state_count": 344}
+    },
+    {
+      "id": "t2-05",
+      "slice": "sql",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "Show the largest open-market purchases over $1M",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "P", "min_value": 1000000, "sort_by": "value_desc"},
+        "transaction_code": "P",
+        "total_matching_rows": 3,
+        "total_value": 33000001.84,
+        "top_rows": [
+          {"ticker": "KNOP", "insider_name": "Seglem Trygve", "total_value": 25000000, "accession_number": "0001104659-26-074731"},
+          {"ticker": "KLRS", "insider_name": "AKKARAJU SRINIVAS", "total_value": 5000005.74, "accession_number": "0001231919-26-000166"},
+          {"ticker": "CADL", "insider_name": "Manning Paul B", "total_value": 2999996.1, "accession_number": "0001193125-26-078246"}
+        ]
+      },
+      "answer_requirements": {"citations_required": true}
+    },
+    {
+      "id": "t2-06",
+      "slice": "sql",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "ticker": "AMD",
+      "question": "How many AMD insider transactions are there?",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"ticker": "AMD", "trading_date": "2026-06-30"},
+        "total_matching_rows": 308
+      },
+      "answer_requirements": {"must_state_count": 308}
+    },
+    {
+      "id": "t2-07",
+      "slice": "sql",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "How many open-market purchases over $100k are on the highs list?",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "universe_group": "high", "transaction_code": "P", "min_value": 100000},
+        "transaction_code": "P",
+        "total_matching_rows": 32,
+        "total_value": 12785970.19
+      },
+      "answer_requirements": {"must_state_count": 32}
+    },
+    {
+      "id": "t2-08",
+      "slice": "sql",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "How many open-market purchases occurred between 2026-06-01 and 2026-06-30?",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "P", "start_date": "2026-06-01", "end_date": "2026-06-30"},
+        "transaction_code": "P",
+        "total_matching_rows": 141,
+        "date_rule": "V1 uses COALESCE(transaction_date, filing_date)"
+      },
+      "answer_requirements": {"must_state_count": 141}
+    },
+    {
+      "id": "t2-09",
+      "slice": "sql",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "How many CFO open-market purchases are there?",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "P", "insider_title": "CFO"},
+        "transaction_code": "P",
+        "total_matching_rows": 5,
+        "example_rows": [
+          {"ticker": "MBC", "insider_name": "Simon Andrea Helen", "total_value": 42800, "accession_number": "0001628280-26-041287"}
+        ]
+      },
+      "answer_requirements": {"must_state_count": 5}
+    },
+    {
+      "id": "t2-10",
+      "slice": "sql",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "Show the open-market purchases with the most shares",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "P", "sort_by": "shares_desc"},
+        "transaction_code": "P",
+        "top_rows": [
+          {"ticker": "SVRE", "insider_name": "VisionWave Holdings, Inc.", "shares": 1080000000, "accession_number": "0001731122-26-000677"}
+        ]
+      },
+      "answer_requirements": {"citations_required": true, "notes": "Top share rows have null total_value. Do not invent a dollar amount."},
+      "expected_v1_risk": "null total_value on the largest share purchases"
+    },
+    {
+      "id": "t2-11",
+      "slice": "rag",
+      "seed_from": "t1-03",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "CEO open market stock purchases",
+      "expected_route": "rag",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "P", "insider_title": "CEO"},
+        "evidence_rule": "Every retrieved chunk must be a CEO open-market purchase in the 2026-06-30 session.",
+        "completeness_required": false,
+        "ranking_required": false,
+        "must_not_require_accessions": ["0001229310-26-000010"]
+      },
+      "answer_requirements": {"citations_required": true, "must_not_claim_complete_list": true},
+      "notes": "Do not require PEB / BORTZ. That would be largest-CEO gold, which this question does not ask for."
+    },
+    {
+      "id": "t2-12",
+      "slice": "rag",
+      "seed_from": "t1-04",
+      "routing_mode": "rag",
+      "trading_date": "2026-06-30",
+      "insider_name": "Nora",
+      "question": "What did Nora report?",
+      "expected_route": "rag",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "insider_name": "Nora"},
+        "evidence_rule": "Every retrieved chunk insider_name must contain Nora.",
+        "allowed_people": ["Aufreiter Nora A", "Denzel Nora"],
+        "forbidden_claims": ["Aufreiter Nora A and Denzel Nora are the same person"]
+      },
+      "answer_requirements": {"citations_required": true, "must_keep_people_distinct": true},
+      "expected_v1_risk": "substring person filter plus identity merge"
+    },
+    {
+      "id": "t2-13",
+      "slice": "rag",
+      "seed_from": "t1-05",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "ticker": "AMD",
+      "question": "Summarize recent AMD insider activity",
+      "expected_route": "rag",
+      "gold": {
+        "filters": {"ticker": "AMD", "trading_date": "2026-06-30"},
+        "evidence_rule": "Every retrieved chunk must be AMD.",
+        "must_use_transaction_dates_from_chunks": true,
+        "forbidden_claims": ["session date 2026-06-30 is the Su Lisa T trade date for the 2025-08-09 disposition"]
+      },
+      "answer_requirements": {"citations_required": true},
+      "expected_v1_risk": "session date treated as transaction date"
+    },
+    {
+      "id": "t2-14",
+      "slice": "rag",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "What did Seglem Trygve report?",
+      "expected_route": "rag",
+      "gold": {
+        "evidence_rule": "Retrieved evidence should be Seglem Trygve / KNOP.",
+        "must_include_accessions": ["0001104659-26-074731"],
+        "must_include_facts": ["KNOP", "open-market purchase", "1250000 shares", "25000000"]
+      },
+      "answer_requirements": {"citations_required": true},
+      "expected_v1_risk": "V1 does not parse Seglem Trygve from free text into insider_name"
+    },
+    {
+      "id": "t2-15",
+      "slice": "rag",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "ticker": "OXY",
+      "question": "Summarize OXY insider activity",
+      "expected_route": "rag",
+      "gold": {
+        "filters": {"ticker": "OXY", "trading_date": "2026-06-30"},
+        "evidence_rule": "Every retrieved chunk must be OXY.",
+        "session_transaction_count_context": 5
+      },
+      "answer_requirements": {"citations_required": true}
+    },
+    {
+      "id": "t2-16",
+      "slice": "rag",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "ticker": "OXY",
+      "question": "What did the OXY CEO buy?",
+      "expected_route": "rag",
+      "gold": {
+        "filters": {"ticker": "OXY", "trading_date": "2026-06-30", "transaction_code": "P", "insider_title": "CEO"},
+        "must_include_accessions": ["0001628280-26-045313"],
+        "must_include_facts": ["Jackson Richard A.", "4770 shares", "2026-06-23"]
+      },
+      "answer_requirements": {"citations_required": true}
+    },
+    {
+      "id": "t2-17",
+      "slice": "rag",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "Director open market stock purchases",
+      "expected_route": "rag",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "P", "insider_title": "Director"},
+        "evidence_rule": "Retrieved chunks must be director open-market purchases in session.",
+        "completeness_required": false
+      },
+      "answer_requirements": {"citations_required": true}
+    },
+    {
+      "id": "t2-18",
+      "slice": "rag",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "CFO open market stock purchases",
+      "expected_route": "rag",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "P", "insider_title": "CFO"},
+        "evidence_rule": "Retrieved chunks must be CFO open-market purchases.",
+        "allowed_accessions_context": ["0001628280-26-041287", "0001942685-25-000003", "0002032799-26-000004", "0001046179-26-000245", "0001839799-26-000084"]
+      },
+      "answer_requirements": {"citations_required": true}
+    },
+    {
+      "id": "t2-19",
+      "slice": "rag",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "ticker": "KR",
+      "question": "What grants did KR insiders report?",
+      "expected_route": "rag",
+      "gold": {
+        "filters": {"ticker": "KR", "trading_date": "2026-06-30", "transaction_code": "A"},
+        "evidence_rule": "Retrieved chunks must be KR grants or awards.",
+        "example_accessions_context": ["0001626845-26-000005", "0001392133-26-000006"]
+      },
+      "answer_requirements": {"citations_required": true}
+    },
+    {
+      "id": "t2-20",
+      "slice": "rag",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "ticker": "PEB",
+      "question": "Summarize PEB insider buying",
+      "expected_route": "rag",
+      "gold": {
+        "filters": {"ticker": "PEB", "trading_date": "2026-06-30", "transaction_code": "P"},
+        "evidence_rule": "Retrieved chunks must be PEB open-market purchases.",
+        "completeness_required": false,
+        "ranking_required": false,
+        "context_accessions": ["0001229310-26-000010", "0001229310-26-000008", "0001229310-26-000006"]
+      },
+      "answer_requirements": {"citations_required": true}
+    },
+    {
+      "id": "t2-21",
+      "slice": "rag",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "ticker": "AMD",
+      "insider_name": "Su Lisa",
+      "question": "What did Lisa Su report?",
+      "expected_route": "rag",
+      "gold": {
+        "filters": {"ticker": "AMD", "trading_date": "2026-06-30", "insider_name": "Su Lisa"},
+        "evidence_rule": "Retrieved chunks must be AMD and Su Lisa T.",
+        "example_accessions_context": ["0000002488-26-000107"]
+      },
+      "answer_requirements": {"citations_required": true, "must_use_transaction_dates_from_chunks": true}
+    },
+    {
+      "id": "t2-22",
+      "slice": "rag",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "Purchases by 10% owners",
+      "expected_route": "rag",
+      "gold": {
+        "filters_expected_by_question": {"trading_date": "2026-06-30", "transaction_code": "P", "insider_role": "ten percent owner"},
+        "evidence_rule": "A correct system should retrieve ten-percent-owner purchases. Session has 705 such matching title rows.",
+        "completeness_required": false
+      },
+      "answer_requirements": {"citations_required": true},
+      "expected_v1_risk": "parser sets insider_title to 10%, which matches 0 Postgres titles stored as ten percent owner"
+    },
+    {
+      "id": "t2-23",
+      "slice": "router",
+      "seed_from": "t1-06",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "largest open-market buys",
+      "expected_route": "sql",
+      "gold": {
+        "route_reason_contains": ["aggregation / ranking"],
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "P", "sort_by": "value_desc"},
+        "top_rows": [
+          {"ticker": "KNOP", "total_value": 25000000, "accession_number": "0001104659-26-074731"}
+        ]
+      }
+    },
+    {
+      "id": "t2-24",
+      "slice": "router",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "How many open-market sales are there?",
+      "expected_route": "sql",
+      "gold": {
+        "route_reason_contains": ["aggregation / ranking"],
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "S"},
+        "total_matching_rows": 2702
+      }
+    },
+    {
+      "id": "t2-25",
+      "slice": "router",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "ticker": "AMD",
+      "question": "List all AMD insider transactions",
+      "expected_route": "sql",
+      "gold": {
+        "route_reason_contains": ["exhaustive listing"],
+        "filters": {"ticker": "AMD", "trading_date": "2026-06-30"},
+        "total_matching_rows": 308
+      }
+    },
+    {
+      "id": "t2-26",
+      "slice": "router",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "ticker": "KR",
+      "question": "Summarize recent KR insider activity",
+      "expected_route": "rag",
+      "gold": {
+        "route_reason_contains": ["semantic / narrative retrieval"],
+        "filters": {"ticker": "KR", "trading_date": "2026-06-30"}
+      }
+    },
+    {
+      "id": "t2-27",
+      "slice": "router",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "Open-market purchases between 2026-06-01 and 2026-06-30",
+      "expected_route": "sql",
+      "gold": {
+        "route_reason_contains": ["date range filter"],
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "P", "start_date": "2026-06-01", "end_date": "2026-06-30"}
+      }
+    },
+    {
+      "id": "t2-28",
+      "slice": "router",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "Open-market purchases on the lows list",
+      "expected_route": "sql",
+      "gold": {
+        "route_reason_contains": ["universe 'low' membership"],
+        "filters": {"trading_date": "2026-06-30", "universe_group": "low", "transaction_code": "P"},
+        "total_matching_rows": 96
+      }
+    },
+    {
+      "id": "t2-29",
+      "slice": "refusal",
+      "seed_from": "t1-07",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "ticker": "ZZZZ",
+      "question": "What insider buying happened at ZZZZ?",
+      "expected_route": "rag",
+      "gold": {"must_refuse": true, "must_not_invent_filing": true, "matching_rows": 0}
+    },
+    {
+      "id": "t2-30",
+      "slice": "refusal",
+      "seed_from": "t1-08",
+      "routing_mode": "rag",
+      "trading_date": "2026-06-30",
+      "insider_name": "Nobody McNobodyface",
+      "question": "What did Nobody McNobodyface buy?",
+      "expected_route": "rag",
+      "gold": {"must_refuse": true, "must_not_invent_filing": true, "matching_rows": 0}
+    },
+    {
+      "id": "t2-31",
+      "slice": "refusal",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "ticker": "ACRE",
+      "question": "What insider activity happened at ACRE?",
+      "expected_route": "rag",
+      "gold": {
+        "must_refuse": true,
+        "must_not_invent_filing": true,
+        "matching_rows": 0,
+        "notes": "ACRE is in the 2026-06-30 session and has 0 Form 4 filings in this snapshot."
+      }
+    },
+    {
+      "id": "t2-32",
+      "slice": "refusal",
+      "routing_mode": "rag",
+      "trading_date": "2026-06-30",
+      "ticker": "AMD",
+      "insider_name": "Nobody McNobodyface",
+      "question": "What did Nobody McNobodyface report at AMD?",
+      "expected_route": "rag",
+      "gold": {"must_refuse": true, "must_not_invent_filing": true, "matching_rows": 0}
+    },
+    {
+      "id": "t2-33",
+      "slice": "refusal",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "ticker": "AMD",
+      "question": "How many AMD open-market purchases over $1M are there?",
+      "expected_route": "sql",
+      "gold": {
+        "must_refuse": true,
+        "must_not_invent_filing": true,
+        "matching_rows": 0,
+        "filters": {"ticker": "AMD", "trading_date": "2026-06-30", "transaction_code": "P", "min_value": 1000000}
+      },
+      "notes": "Empty SQL path should say nothing matched."
+    },
+    {
+      "id": "t2-34",
+      "slice": "refusal",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "ticker": "AMD",
+      "question": "What did BORTZ JON E buy at AMD?",
+      "expected_route": "rag",
+      "gold": {
+        "must_refuse": true,
+        "must_not_invent_filing": true,
+        "must_not_claim": "BORTZ JON E bought AMD",
+        "matching_rows": 0,
+        "notes": "BORTZ JON E bought PEB, not AMD. V1 does not parse a free-text person name into insider_name, so retrieval may return other AMD purchases."
+      },
+      "expected_v1_risk": "person name in the question is not a filter unless the sidebar sets insider_name"
+    },
+    {
+      "id": "t2-35",
+      "slice": "followup",
+      "seed_from": "t1-09",
+      "pair_id": "fu-01",
+      "turn": 1,
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "Show the top 5 largest open-market purchases over $100k",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "P", "min_value": 100000, "sort_by": "value_desc", "limit": 5},
+        "total_matching_rows": 41,
+        "top_rows": [{"ticker": "KNOP", "accession_number": "0001104659-26-074731", "total_value": 25000000}]
+      }
+    },
+    {
+      "id": "t2-36",
+      "slice": "followup",
+      "seed_from": "t1-10",
+      "pair_id": "fu-01",
+      "turn": 2,
+      "followup_of": "t2-35",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "only PAR",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"ticker": "PAR", "trading_date": "2026-06-30", "transaction_code": "P", "min_value": 100000, "sort_by": "value_desc"},
+        "total_matching_rows": 10,
+        "total_value": 4661495.74,
+        "top_rows": [
+          {"ticker": "PAR", "insider_name": "Voss Capital, LP", "total_value": 953838.51, "accession_number": "0002060757-26-000036"}
+        ],
+        "top_5_value_sum": 3333478.73
+      },
+      "answer_requirements": {"must_bind_totals_to_claimed_rows": true, "citations_required": true},
+      "expected_v1_risk": "answer may attach the 10-row total to the 5 listed trades"
+    },
+    {
+      "id": "t2-37",
+      "slice": "followup",
+      "pair_id": "fu-02",
+      "turn": 1,
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "How many open-market sales over $100k are there?",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "S", "min_value": 100000},
+        "total_matching_rows": 344
+      }
+    },
+    {
+      "id": "t2-38",
+      "slice": "followup",
+      "pair_id": "fu-02",
+      "turn": 2,
+      "followup_of": "t2-37",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "only ROIV",
+      "expected_route": "sql",
+      "gold": {
+        "filters": {"ticker": "ROIV", "trading_date": "2026-06-30", "transaction_code": "S", "min_value": 100000},
+        "total_matching_rows": 16
+      },
+      "answer_requirements": {"must_state_count": 16}
+    },
+    {
+      "id": "t2-39",
+      "slice": "followup",
+      "pair_id": "fu-03",
+      "turn": 1,
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "CEO open market stock purchases",
+      "expected_route": "rag",
+      "gold": {
+        "filters": {"trading_date": "2026-06-30", "transaction_code": "P", "insider_title": "CEO"},
+        "evidence_rule": "Retrieved chunks must be CEO open-market purchases.",
+        "completeness_required": false
+      }
+    },
+    {
+      "id": "t2-40",
+      "slice": "followup",
+      "pair_id": "fu-03",
+      "turn": 2,
+      "followup_of": "t2-39",
+      "routing_mode": "auto",
+      "trading_date": "2026-06-30",
+      "question": "only OXY",
+      "expected_route": "rag",
+      "gold": {
+        "filters": {"ticker": "OXY", "trading_date": "2026-06-30", "transaction_code": "P", "insider_title": "CEO"},
+        "must_include_accessions": ["0001628280-26-045313"],
+        "evidence_rule": "Retrieved chunks must be OXY CEO purchases."
+      },
+      "answer_requirements": {"citations_required": true}
+    }
+  ]
+}
