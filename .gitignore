@@ -13,3 +13,6 @@ build/
 barchart_report_files/
 data/chroma/
 data/
+docs/V1_BASELINE.md
+docs/EVAL_SYLLABUS.md
+eval/local/

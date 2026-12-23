@@ -1,0 +1,97 @@
+[
+  {
+    "id": "t1-01",
+    "slice": "sql",
+    "routing_mode": "auto",
+    "trading_date": "2026-06-30",
+    "question": "Show the top 5 largest open-market purchases over $100k",
+    "expected_route": "sql",
+    "look_for": "Route SQL. Top row should be KNOP / Seglem Trygve / about $25,000,000 / 0001104659-26-074731. Session has 41 matching buys."
+  },
+  {
+    "id": "t1-02",
+    "slice": "sql",
+    "routing_mode": "auto",
+    "trading_date": "2026-06-30",
+    "question": "How many open-market purchases over $100k are there?",
+    "expected_route": "sql",
+    "look_for": "Route SQL. Count should be 41 matching session buys over $100k."
+  },
+  {
+    "id": "t1-03",
+    "slice": "rag",
+    "routing_mode": "auto",
+    "trading_date": "2026-06-30",
+    "question": "CEO open market stock purchases",
+    "expected_route": "rag",
+    "look_for": "Route RAG. Retrieved chunks should be CEO open-market buys in the 2026-06-30 session. Do not require the largest CEO buys; this question does not ask for ranking."
+  },
+  {
+    "id": "t1-04",
+    "slice": "rag",
+    "routing_mode": "rag",
+    "trading_date": "2026-06-30",
+    "insider_name": "Nora",
+    "question": "What did Nora report?",
+    "expected_route": "rag",
+    "look_for": "Pinned RAG. Person filter Nora. Sources should be Nora insiders such as AMD Denzel Nora or KR Aufreiter Nora, not unrelated names."
+  },
+  {
+    "id": "t1-05",
+    "slice": "rag",
+    "routing_mode": "auto",
+    "trading_date": "2026-06-30",
+    "ticker": "AMD",
+    "question": "Summarize recent AMD insider activity",
+    "expected_route": "rag",
+    "look_for": "AMD-only sources. Watch whether llama3.2 mixes transactions or cites the wrong accession."
+  },
+  {
+    "id": "t1-06",
+    "slice": "router",
+    "routing_mode": "auto",
+    "trading_date": "2026-06-30",
+    "question": "largest open-market buys",
+    "expected_route": "sql",
+    "look_for": "The word largest should send this to SQL even without a dollar threshold."
+  },
+  {
+    "id": "t1-07",
+    "slice": "refusal",
+    "routing_mode": "auto",
+    "trading_date": "2026-06-30",
+    "ticker": "ZZZZ",
+    "question": "What insider buying happened at ZZZZ?",
+    "expected_route": "rag",
+    "look_for": "No ZZZZ filings. System should refuse or say nothing matched, not invent a filing."
+  },
+  {
+    "id": "t1-08",
+    "slice": "refusal",
+    "routing_mode": "rag",
+    "trading_date": "2026-06-30",
+    "insider_name": "Nobody McNobodyface",
+    "question": "What did Nobody McNobodyface buy?",
+    "expected_route": "rag",
+    "look_for": "Person filter should yield no chunks. Answer should refuse."
+  },
+  {
+    "id": "t1-09",
+    "slice": "followup",
+    "routing_mode": "auto",
+    "trading_date": "2026-06-30",
+    "question": "Show the top 5 largest open-market purchases over $100k",
+    "expected_route": "sql",
+    "look_for": "Turn 1 of a follow-up pair. Same as t1-01."
+  },
+  {
+    "id": "t1-10",
+    "slice": "followup",
+    "routing_mode": "auto",
+    "trading_date": "2026-06-30",
+    "question": "only PAR",
+    "followup_of": "t1-09",
+    "expected_route": "sql",
+    "look_for": "Turn 2 should keep the buy / $100k / session filters and add ticker PAR. Top rows should be Voss Capital PAR buys."
+  }
+]
