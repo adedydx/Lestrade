@@ -9,6 +9,8 @@ Step-by-step breakdown aligned with **ARCHITECTURE.md**. Status lines describe *
 | 3 Embeddings | **Implemented (MiniLM)** — Chroma index + `embedding_index_state`; Voyage optional and skipped by default |
 | 4 Hybrid query | **Implemented** — custom SQL + MiniLM RAG router, follow-up filters, citations |
 | 5 UI + deploy | **Implemented locally + scaffolded for cloud** — Streamlit app and deploy docs on `main`; public URL still depends on live Supabase, pgvector sync, and a cloud LLM key |
+| V1 eval | **Locked** — 40-case gold set, component scores, Trial 4 generation scores, short judge calibration, and LangSmith V1 re-score |
+| Next | **Planned** — LangChain agent on the same 40-case dataset, then compare with `v1.0.0` |
 
 ---
 
@@ -99,7 +101,7 @@ Step-by-step breakdown aligned with **ARCHITECTURE.md**. Status lines describe *
 6. **Abstraction** — upsert + query on Chroma and pgvector. There is no `delete_by_accession` helper yet.
 7. **Orchestration** — DAG `embed_form4_transactions`; batch upserts; `embedding_index_state` bookkeeping.
 
-**Deliverables:** Populated MiniLM index; documented model + dimension; `scripts/eval_retrieval.py` smoke queries (scoring suite still open).
+**Deliverables:** Populated MiniLM index; documented model + dimension; `scripts/eval_retrieval.py` smoke queries. The scored V1 suite lives under `eval/`.
 
 ---
 
@@ -119,8 +121,10 @@ Step-by-step breakdown aligned with **ARCHITECTURE.md**. Status lines describe *
 6. **Grounding** — answers are instructed to use only retrieved chunks or SQL results. Sources render in the UI with EDGAR links.
 7. **Observability** — logs route, filters, hit counts, model, latency.
 
-**Still open (quality, not blockers for a local demo):**
-- Scored eval set (~5 SQL + ~5 RAG questions).
+**Eval status:**
+- A 40-case route-aware gold set exists in `eval/trial2/`.
+- Router, SQL, and retrieval have a frozen V1 component scorecard.
+- Trial 4 traces, deterministic checks, Claude scores, and a short calibration exist. The V1 generation scorecard is locked.
 
 **Deliverables:** Working chat with citations; follow-up behavior; documented router rules; env-based model configuration.
 
@@ -169,6 +173,13 @@ Step-by-step breakdown aligned with **ARCHITECTURE.md**. Status lines describe *
 
 ---
 
-## Suggested evaluation set (cross-cutting)
+## Evaluation and next architecture
 
-Maintain ~10 benchmark questions: **5 structured** (SQL-leaning) and **5 fuzzy** (RAG-leaning). Score: correct accessions, correct buy/sell and amounts, no hallucinated filings. `scripts/eval_retrieval.py` currently smoke-tests retrieval only; a scored suite is still open.
+V1 eval uses the 40-case gold set in `eval/trial2/`, not the earlier 10-question sketch. Score route, SQL facts, retrieval evidence, citations, refusals, and follow-up filter merges. `scripts/eval_retrieval.py` remains a retrieval smoke script.
+
+The V1 generation scorecard and the LangSmith V1 baseline are locked. Next:
+
+1. Build a LangChain agent whose first tools are the current SQL and retrieval functions.
+2. Compare the agent with `v1.0.0` on the same dataset.
+
+The LangChain agent is a new baseline. It does not replace frozen V1 until that comparison exists.

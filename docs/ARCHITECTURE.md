@@ -78,6 +78,8 @@ This document describes the end-to-end system for ingesting SEC Form 4 filings f
 │  Local: Ollama + Chroma                                        │
 │  Cloud target: Streamlit Community Cloud + pgvector + Groq     │
 └──────────────────────────────────────────────────────────────┘
+
+V1 query path above is frozen at tag `v1.0.0`. The V1 eval scorecard is locked, including the LangSmith re-score of the same 40 cases. The next architecture change is planned, not implemented: wrap the current SQL and retrieval functions as LangChain agent tools.
 ```
 
 ---
@@ -149,14 +151,32 @@ System prompts require accession citations, distinguish filing date vs transacti
 | Embeddings | `all-MiniLM-L6-v2` (384-d) | Voyage Finance 2 (optional, skipped by default), `text-embedding-3-small` |
 | Vector DB (local) | Chroma (`./data/chroma`) | — |
 | Vector DB (cloud) | Supabase `pgvector` | Pinecone, Qdrant |
-| Query layer | Thin custom Python router (SQL + RAG) | LangChain, LlamaIndex |
+| Query layer | Thin custom Python router (SQL + RAG) | LangChain agent with SQL and retrieval tools |
 | LLM (local) | Ollama `llama3.2` | Other local models |
-| LLM (cloud) | Groq `llama-3.3-70b-versatile` (OpenAI-compat) | OpenAI, Gemini, OpenRouter |
+| LLM (cloud) | Groq `llama-3.3-70b-versatile` (OpenAI-compat) | OpenAI, Gemini, OpenRouter, Claude as eval judge |
+| Eval | Local Trial 1–4 artifacts plus a LangSmith V1 baseline on the same 40 cases | LangSmith experiment comparison of a LangChain agent against `v1.0.0` |
 | UI | Streamlit | FastAPI + frontend later |
 
 ---
 
-## 8. Related documents
+## 8. Planned next architecture
+
+V1 remains the control: custom hybrid router, MiniLM retrieval, `llama3.2` generation, Streamlit UI.
+
+The next work is sequenced:
+
+1. Frozen V1 generation scoring is locked, including the short judge calibration.
+2. The same 40 cases are in LangSmith, and frozen V1 has been re-scored there.
+3. Agentify Lestrade in LangChain on a new branch. The first agent should call the current SQL and retrieval functions as tools.
+4. Re-run the same LangSmith dataset and compare the agent with `v1.0.0`.
+
+Do not replace the V1 router, prompts, or index. The LangChain agent is a new baseline, not a silent edit of `v1.0.0`.
+
+LangSmith is the planned eval platform for traces, datasets, judges, and V1-versus-agent comparison. Exact SQL checks still overrule a judge when Postgres already knows the number. Claude is the planned judge. `llama3.2` does not grade itself.
+
+---
+
+## 9. Related documents
 
 - **[PHASES.md](./PHASES.md)** — Phase status, remaining work, and sequencing.
 - **[DATA_CONTRACT.md](./DATA_CONTRACT.md)** — Phase 1 grain, Postgres tables, field rules, and EDGAR access.
@@ -165,3 +185,4 @@ System prompts require accession citations, distinguish filing date vs transacti
 - **[UI_OLLAMA.md](./UI_OLLAMA.md)** — Local Streamlit demo.
 - **[DEPLOY.md](./DEPLOY.md)** — Streamlit Community Cloud + pgvector.
 - **[PHASE1_RUNBOOK.md](./PHASE1_RUNBOOK.md)** — DAG order, env vars, validation.
+- **[eval/README.md](../eval/README.md)** — public V1 eval artifacts, gold cases, and scorecards.

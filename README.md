@@ -11,17 +11,20 @@ The intended **web application** showcases **browseable highs and lows** ticker 
 | Document | Description |
 |----------|-------------|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System architecture, data flow, hybrid query model, and technology choices |
-| [docs/PHASES.md](docs/PHASES.md) | Phase status and remaining work (ingestion → enrichment → embeddings → RAG → UI) |
+| [docs/PHASES.md](docs/PHASES.md) | Phase status and remaining work (ingestion → enrichment → embeddings → RAG → UI → eval → LangSmith / LangChain) |
 | [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md) | Phase 1 data contract, tables, and EDGAR access strategy |
 | [docs/PHASE1_RUNBOOK.md](docs/PHASE1_RUNBOOK.md) | DAG order, env vars, monitoring SQL, validation checklist, and incident notes |
 | [docs/PHASE2_DATA.md](docs/PHASE2_DATA.md) | Phase 2 enrichment tables: field → source (Stooq, yfinance) |
 | [docs/PHASE3_ARCHITECTURE.md](docs/PHASE3_ARCHITECTURE.md) | Phase 3 embeddings: MiniLM (Voyage optional), Chroma, pgvector, metadata rules |
 | [docs/UI_OLLAMA.md](docs/UI_OLLAMA.md) | Phase 4/5 demo: Hybrid SQL + MiniLM retrieval + Ollama chat + Streamlit |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Phase 5 cloud deployment: Streamlit Community Cloud + Supabase `pgvector` + cloud LLM |
+| [eval/README.md](eval/README.md) | Public V1 eval artifacts: traces, gold cases, and scorecards |
 
 ## Current stack
 
 Docker Airflow → Supabase Postgres → MiniLM / Chroma locally → hybrid SQL + RAG → Streamlit. Cloud target: Streamlit Community Cloud + pgvector + Groq. Voyage is optional and skipped by default.
+
+V1 is frozen at tag `v1.0.0`. The V1 eval scorecard is locked, including the LangSmith re-score of the same 40 cases. Next, the query layer can be agentified in LangChain as a new baseline.
 
 ## Run the chat UI (MiniLM + Ollama, no Voyage)
 

@@ -1,0 +1,2512 @@
+{
+  "trial": "langsmith-v1",
+  "created": "2026-12-24T05:54:41.847304+00:00",
+  "dataset_name": "Lestrade-40-cases",
+  "experiment_name": "v1.0.0-b90aabea",
+  "experiment_id": "765b06ce-f723-4e8d-b7db-c8c122f3eea9",
+  "experiment_url": "https://smith.langchain.com/o/4be39097-f83a-475b-9e4e-a052b4ba79aa/datasets/91547415-1097-4716-a77a-62bd5d0597d4/compare?selectedSessions=765b06ce-f723-4e8d-b7db-c8c122f3eea9",
+  "traces": "eval/trial4/traces.jsonl",
+  "generator_regenerated": false,
+  "judge_called": true,
+  "judge_dimensions": [
+    "faithfulness",
+    "sql_faithfulness",
+    "relevance",
+    "citations",
+    "refusal"
+  ],
+  "summary": {
+    "n": 40,
+    "deterministic_passed": 25,
+    "deterministic_accuracy": 0.625,
+    "judge": {
+      "faithfulness": {
+        "passed": 29,
+        "scored": 40
+      },
+      "sql_faithfulness": {
+        "passed": 13,
+        "scored": 20
+      },
+      "relevance": {
+        "passed": 33,
+        "scored": 40
+      },
+      "citations": {
+        "passed": 12,
+        "scored": 27
+      },
+      "refusal": {
+        "passed": 6,
+        "scored": 6
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "t2-01",
+      "slice": "sql",
+      "question": "Show the top 5 largest open-market purchases over $100k",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": true,
+          "pass": false,
+          "cited": [],
+          "evidence": [
+            "0001104659-26-074731",
+            "0001231919-26-000166",
+            "0001193125-26-078246",
+            "0002060757-26-000036"
+          ],
+          "misses": [
+            "citations required but answer has no accession"
+          ]
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "citations required but answer has no accession"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "All names, roles, tickers, dates, share counts, prices and totals match their SQL rows, with only normal rounding of the Voss price to $14.90. The ranking follows the value-sorted results. The missing accession citations are a citation issue, not a faithfulness failure.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": true,
+            "reason": "All five listed purchases match the returned rows in order, including insider, ticker, shares, date, price (rounded) and value. No buy/sell inversion, SQL or invented totals. The missing accession citations are a separate deterministic citation failure, not a gold count or total mismatch, so they do not override this faithfulness score.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer ranks five open-market purchases over $100k from largest to smallest, matching the SQL rows returned under the active filters. Missing accession citations are a citation issue, not a relevance failure.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "The gold answer requires citations and the evidence contains accessions, but the answer cites none. The stated names, dates, shares, prices and totals match the SQL rows, but no claim is tied to a filing.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-02",
+      "slice": "sql",
+      "question": "How many open-market purchases over $100k are there?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [
+            "0001475597-26-000116",
+            "0001628280-26-045313",
+            "0001475597-26-000103",
+            "0001475597-26-000096",
+            "0001104659-26-074731"
+          ],
+          "evidence": [
+            "0001475597-26-000116",
+            "0001628280-26-045313",
+            "0001475597-26-000103",
+            "0001475597-26-000096",
+            "0001104659-26-074731",
+            "0002060757-26-000036",
+            "0001229310-26-000010",
+            "0001781353-26-000004",
+            "0001229310-26-000008",
+            "0001475597-26-000078"
+          ],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": true,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The count (41), filings (28), tickers (21), total value ($44,382,538.12), date range and all five listed rows match the SQL summary and rows, with names, amounts and accession numbers correctly paired. \"Top rows\" are the first five in date order, not the five largest by value.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": true,
+            "reason": "Count (41), filings (28), tickers (21), date range and total value ($44,382,538.12) match the summary, with the total correctly attached to all matching rows. The five listed rows match the first five returned rows in order, names, code P and values. \"20 of 41\" matches the returned table, and no SQL or invented totals appear.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer addresses the count question, reporting 41 matching transactions, which agrees with the SQL result under the purchase (code P) and over-$100k filters. Listing only some of the rows is acceptable because the question asks for a count, not a full list or ranking.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": true,
+            "reason": "All five cited accessions appear in the SQL rows, and each one's ticker, insider, transaction code and dollar value (rounded to cents) match its row. Required citations are present.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-03",
+      "slice": "sql",
+      "question": "Show the top 5 largest open-market sales over $100k",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [
+            "0001193125-26-201465",
+            "0000947871-26-000653",
+            "0001193125-26-291172",
+            "0001193125-26-291163",
+            "0001193125-26-291139"
+          ],
+          "evidence": [
+            "0001193125-26-201465",
+            "0000947871-26-000653",
+            "0001193125-26-291172",
+            "0001193125-26-291163",
+            "0001193125-26-291139"
+          ],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": true,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The counts, total value, date range and all five rows (ticker, insider, code S, value, accession number) match the SQL summary and rows. The answer does not call the sales buys or add unsupported claims.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": true,
+            "reason": "Counts (344 transactions, 280 filings, 119 tickers), the full-set total of $592,891,224.18, the date range and all five top rows match the SQL summary and rows. The total is attributed to all matching rows, the answer states that 5 of 344 are shown, sales are not called buys, and it contains no SQL.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer ranks five open-market sales (code S), all over $100k, in descending value order, which matches the top-5 request and active filters. It does not call the sales buys.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": true,
+            "reason": "All five cited accessions appear in the SQL rows, and each one's ticker, insider, code S and dollar value match its row. Sales are not described as buys.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-04",
+      "slice": "sql",
+      "question": "How many open-market sales over $100k are there?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [
+            "0001193125-26-291172",
+            "0001193125-26-291163",
+            "0001193125-26-291139"
+          ],
+          "evidence": [
+            "0001193125-26-291172",
+            "0001193125-26-291163",
+            "0001193125-26-291139",
+            "0001159036-26-000082",
+            "0001610717-26-000306",
+            "0001061983-26-000070",
+            "0001193125-26-290484",
+            "0001193125-26-290486",
+            "0001193125-26-290902"
+          ],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": true,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The counts (344 transactions, 280 filings, 119 tickers), total value, date range and the five listed rows with their insiders, amounts and accession numbers all match the SQL summary and rows. The '20 of 344' statement is consistent with the 20 rows supplied.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": true,
+            "reason": "The count (344), filings (280), tickers (119), total value ($592,891,224.18, attributed to all matching rows) and date range match the summary. The five listed rows match the first five returned rows in order, with code S preserved, and the note that the table shows 20 of 344 matches the limit.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer directly gives the count asked for (344 matching transactions, matching gold) with rows consistent with the sale and over-$100k filters. It doesn't restate those filters or the trading date, and the unsorted list is loosely labeled 'Top rows', but this is a count question, not a ranking, so neither affects relevance.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": true,
+            "reason": "All three cited accessions appear in the SQL rows, and each cited ticker, insider, code S and dollar value matches a row for that accession.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-05",
+      "slice": "sql",
+      "question": "Show the largest open-market purchases over $1M",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": true,
+          "pass": false,
+          "cited": [],
+          "evidence": [
+            "0001104659-26-074731",
+            "0001231919-26-000166",
+            "0001193125-26-078246"
+          ],
+          "misses": [
+            "citations required but answer has no accession"
+          ]
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "citations required but answer has no accession"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The stated insider, ticker, share count, date, value and rank as the largest match the top SQL row, and three matching transactions exist. The answer omits the other two purchases and any citation, but these are completeness and citation problems, not unsupported claims.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": false,
+            "reason": "The KNOP figures match the table, but the answer drops the other two returned purchases, KLRS (Akkaraju Srinivas, $5,000,005.74) and CADL (Manning Paul B, $2,999,996.10). It refers to 'the top 3 transactions listed' without listing them.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": false,
+            "reason": "The question asks for a ranked list of the largest open-market purchases over $1M, and three rows match. The answer gives only the top one (KNOP, $25M) and omits KLRS ($5.0M) and CADL ($3.0M), though it refers to 'the top 3 transactions listed'. It therefore does not deliver the requested ranking.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "Citations are required and the evidence holds three accessions, but the answer cites none. Its KNOP facts match filing 0001104659-26-074731, which it never cites.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-06",
+      "slice": "sql",
+      "question": "How many AMD insider transactions are there?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": false,
+          "misses": [
+            "answer does not state count 308"
+          ]
+        },
+        "citations": {
+          "scored": false
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "answer does not state count 308"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The only claim, 18 distinct AMD insiders, matches distinct_insiders in the SQL summary. The answer omits the requested transaction count of 308, which is a completeness failure already caught by the harness, not an unsupported claim.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": false,
+            "reason": "The deterministic count check failed: the answer does not state the 308 matching AMD transactions. It reports only the 18 distinct insiders, which matches the summary but does not answer how many transactions there are.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": false,
+            "reason": "The question asks how many AMD insider transactions there are (308 matching rows), but the answer gives the number of distinct insiders (18). It answers a different count and never states the transaction total.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-07",
+      "slice": "sql",
+      "question": "How many open-market purchases over $100k are on the highs list?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": false,
+          "misses": [
+            "answer does not state count 32"
+          ]
+        },
+        "citations": {
+          "scored": false
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "answer does not state count 32"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": false,
+            "reason": "The answer says there are 2 open-market purchases over $100k on the highs list, but the SQL summary shows 32 matching rows. It also lists 4 transactions, contradicting its own count. The four listed transactions do match SQL rows.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": false,
+            "reason": "The answer says there are 2 qualifying purchases, but the SQL summary and gold show 32 matching rows totaling $12,785,970.19, so the deterministic count mismatch stands. It also lists 4 transactions while claiming 2, and presents that arbitrary subset as the full set, omitting top rows such as PAR's $953,838.51 purchase on 2026-06-12.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer addresses the requested count of open-market purchases over $100k on the highs list, and the listed examples respect the purchase and value filters. The count is wrong (it says 2, lists 4, and the SQL total is 32), but that is an accuracy failure rather than a relevance failure.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-08",
+      "slice": "sql",
+      "question": "How many open-market purchases occurred between 2026-06-01 and 2026-06-30?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [
+            "0002119764-26-000022",
+            "0001046179-26-000379",
+            "0002119764-26-000021"
+          ],
+          "evidence": [
+            "0002119764-26-000022",
+            "0001046179-26-000379",
+            "0002119764-26-000021",
+            "0002115714-26-000009",
+            "0001104659-26-078181",
+            "0001829126-26-006889",
+            "0001475597-26-000116",
+            "0001628280-26-045532",
+            "0000897069-26-001449",
+            "0001628280-26-045313",
+            "0001978586-26-000005",
+            "0001475597-26-000103",
+            "0001628280-26-044503",
+            "0001310881-26-000008"
+          ],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": true,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The counts (141 transactions, 88 filings, 49 tickers), total value, date range, five listed rows with their accession numbers, and the '20 of 141' note all match the SQL summary and rows. Note that the total value matches the summary field, but some rows have null total_value, so it likely understates the value of all matching purchases.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": true,
+            "reason": "The count of 141 matches gold, and the filings (88), tickers (49), date range and total value ($37,298,444.04) match the SQL summary. The five listed rows match the first five returned rows, and the total is attributed to all matching rows, not the listed subset. Minor caveat: the answer does not say that the value total leaves out rows with null values.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer states the required count of 141 matching transactions, with dates running from 2026-06-01 to 2026-06-30, and the listed rows are code P purchases. It calls them 'transactions' rather than 'open-market purchases', and the extra total value and sample rows do not detract from answering the count question.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": true,
+            "reason": "All three cited accessions appear in the SQL rows. The ticker, insider, code P and total value (or N/A where null) in each of the five cited lines match the rows for that accession.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-09",
+      "slice": "sql",
+      "question": "How many CFO open-market purchases are there?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [
+            "0001628280-26-041287",
+            "0001046179-26-000245",
+            "0001839799-26-000084",
+            "0002032799-26-000004",
+            "0001942685-25-000003"
+          ],
+          "evidence": [
+            "0001628280-26-041287",
+            "0001046179-26-000245",
+            "0001839799-26-000084",
+            "0002032799-26-000004",
+            "0001942685-25-000003"
+          ],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": true,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The counts, date range, insiders, tickers, values and accession numbers all match the SQL summary and rows. The $94,897 total matches the summary and the three non-null row values. TSM and GAMB are shown as N/A, although the answer does not explicitly say the total excludes them.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": true,
+            "reason": "The count of 5, the 5 filings and tickers, the date range and all five listed rows match the SQL results, with code P purchases preserved. The $94,897 total matches the summary and the sum of the three non-null row values. The answer does not explicitly say that the total excludes the TSM and GAMB rows, shown as N/A, which is a minor caveat rather than an invented or misattributed total.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer addresses the count question, stating that 5 transactions matched, which agrees with the gold count. The listed rows are all code P purchases by insiders with CFO titles, consistent with the active filters.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": true,
+            "reason": "All five cited accessions appear in the SQL rows, and each ticker, insider name, transaction code and value (including N/A for null totals) matches its row.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-10",
+      "slice": "sql",
+      "question": "Show the open-market purchases with the most shares",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [
+            "0001731122-26-000677",
+            "0001731122-26-000823"
+          ],
+          "evidence": [
+            "0001731122-26-000677",
+            "0001731122-26-000823",
+            "0001475597-26-000116",
+            "0001475597-26-000103",
+            "0001475597-26-000078",
+            "0001475597-26-000096",
+            "0001104659-26-074731",
+            "0001193125-26-078246",
+            "0001231919-26-000166",
+            "0001193125-26-272628",
+            "0000842633-25-000094",
+            "0001213900-26-067812",
+            "0001802993-26-000005"
+          ],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": true,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The counts, total value, date range, 20-of-277 statement and the five listed SVRE rows with their accession numbers all match the SQL evidence. N/A correctly reflects the null total_value, and no dollar amount is invented for those rows. The answer does not note that the total value omits rows with null values, but the figure matches the SQL summary.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": true,
+            "reason": "Counts (277 transactions, 193 filings, 80 tickers), date range and full-set total value ($47,281,523.49) match the summary, and the total is attributed to all matching rows. The five listed rows match the top five by shares in order, with no invented dollar amounts. Weaknesses: share counts are omitted although the question ranks by shares, and the answer does not say that the total value excludes rows with null values, including the top SVRE rows.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": false,
+            "reason": "The question asks for a ranking by share count, but the answer gives no share numbers and never says the rows are sorted by shares. Its 'Top rows' show only SVRE entries with 'N/A' (apparently the missing dollar value), so the user cannot see or compare the ranking, for example the 1.08 billion-share top purchase. The summary counts and total value do not answer the question.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": true,
+            "reason": "Both cited accessions (0001731122-26-000677 and 0001731122-26-000823) are in the SQL rows. Each cited line (SVRE, VisionWave Holdings, code P, N/A value) matches those filings, whose total_value is null, and no dollar amount is invented for them. The answer omits share counts, but that is a completeness issue, not a citation error.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-11",
+      "slice": "rag",
+      "question": "CEO open market stock purchases",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": false,
+          "cited": [],
+          "evidence": [
+            "0001628280-26-044503",
+            "0001193125-26-254050",
+            "0001193125-26-046686",
+            "0001628280-26-045313"
+          ],
+          "misses": [
+            "citations required but answer has no accession"
+          ]
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "citations required but answer has no accession"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": false,
+            "reason": "The answer says Caswell Bruce reported two open-market purchases at MMS on 2026-02-10, but the retrieved evidence shows three: 152 shares at $76.92, 1691 shares at $78.77, and 1332 shares at $78.22. The stated count is contradicted by the evidence. The other listed names, dates, amounts and prices are supported.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": false,
+            "reason": "The answer is on topic (CEO open-market purchases) but ignores the active 2026-06-30 date filter. It lists purchases dated 2026-02-10, 06-01, 06-18 and 06-23 as matching results without saying that none is dated 06-30 or showing that they belong to that session. The February MMS trades in particular appear to be outside it. Incompleteness and missing citations did not affect this relevance score.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "Citations are required and the evidence contains accessions for the purchases described, but the answer cites no accession numbers.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-12",
+      "slice": "rag",
+      "question": "What did Nora report?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": false,
+          "cited": [],
+          "evidence": [
+            "0001626845-26-000005",
+            "0001626845-26-000002",
+            "0000002488-26-000105",
+            "0000002488-25-000066",
+            "0000002488-25-000054"
+          ],
+          "misses": [
+            "citations required but answer has no accession"
+          ]
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "citations required but answer has no accession"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": false,
+            "reason": "The answer attributes all four transactions to Aufreiter Nora A, but the 2026-06-02 sale of 8,626 shares at $522 and the 2025-05-14 grant of 2,613 shares belong to Denzel Nora (AMD), a different person. This mixes details across evidence rows and merges two insiders.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer addresses the question by listing transactions filed by insiders matching 'Nora', and omissions don't count against a non-ranking question. This pass covers relevance only. The answer has a serious accuracy error: it merges two people, attributing Denzel Nora's AMD transactions (the 2026-06-02 sale and 2025-05-14 grant) to Aufreiter Nora A. It also omits the tickers and required accession citations.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "Citations are required and evidence exists, but the answer cites no accession. It also attributes Denzel Nora's AMD transactions (8626-share sale on 2026-06-02 and 2613-share grant on 2025-05-14) to Aufreiter Nora A, merging two distinct people.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-13",
+      "slice": "rag",
+      "question": "Summarize recent AMD insider activity",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": false,
+          "cited": [],
+          "evidence": [
+            "0000002488-25-000122",
+            "0000002488-26-000060",
+            "0000002488-25-000110",
+            "0000002488-26-000031",
+            "0000002488-26-000113",
+            "0000002488-25-000130"
+          ],
+          "misses": [
+            "citations required but answer has no accession"
+          ]
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [
+          "answer used session date with Su Lisa T"
+        ],
+        "pass": false,
+        "misses": [
+          "citations required but answer has no accession",
+          "answer used session date with Su Lisa T"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": false,
+            "reason": "The answer dates Su Lisa T's 6383-share disposition at $172.76 to 2026-06-30, but the evidence shows 2025-08-09; 2026-06-30 is only the session filter date. It also says Su disposed of 49449 shares on 2025-08-09 at $172.76, mixing in the 2025-08-15 transaction at $177.51. The closing claim that executives have been buying as well as selling is not supported: the only acquisition shown is a director's $0 code J transaction.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer summarizes recent AMD insider activity as asked and covers only AMD filings. It has accuracy problems (the session date 2026-06-30 used as a Su trade date, a wrong share count and price grouping, an unsupported claim of buying, and no citations), but these concern faithfulness and citations, not relevance.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "Citations are required and evidence exists, but the answer cites no accession numbers. Some facts also conflict with the filings: Su Lisa T's 6383-share disposition is dated 2026-06-30 (the session date) instead of 2025-08-09, and her 49449-share disposition on 2025-08-15 at $177.51 is also wrongly reported as 2025-08-09 at $172.76.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-14",
+      "slice": "rag",
+      "question": "What did Seglem Trygve report?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": false,
+          "cited": [],
+          "evidence": [
+            "0002083448-26-000002",
+            "0000732717-26-000136",
+            "0001839799-26-000056"
+          ],
+          "misses": [
+            "citations required but answer has no accession"
+          ]
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "citations required but answer has no accession"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The answer says no information on Seglem Trygve appears in the retrieved excerpts, which is correct, and it accurately names the three insiders who do appear (Seidelin Mikkel, Gillespie Edward W, Gillespie Charles). It invents and mixes nothing. The missed retrieval of the gold filing and the lack of citations are not faithfulness failures.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer stays on the asked person, saying nothing on Seglem Trygve was found in the retrieved excerpts, and does not present other insiders' filings as his. It misses the gold KNOP purchase and has no citation, but those are retrieval, correctness and citation failures rather than relevance failures.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "Gold requires citations, but the answer cites no accession. The expected filing (0001104659-26-074731, Seglem Trygve / KNOP) is not in the retrieved chunks, so this appears to be a retrieval miss. The answer correctly says the excerpts have nothing on Seglem and invents nothing, but it does not report or cite the required filing.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-15",
+      "slice": "rag",
+      "question": "Summarize OXY insider activity",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": false,
+          "cited": [],
+          "evidence": [
+            "0001628280-26-040569",
+            "0001628280-26-040570",
+            "0001628280-26-045313"
+          ],
+          "misses": [
+            "citations required but answer has no accession"
+          ]
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "citations required but answer has no accession"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "All names, roles, dates, amounts, prices, totals and transaction types match the retrieved OXY chunks, with no mixing across rows. The wording 'two transactions' for Hollub is slightly loose, since the answer then lists her third (the grant), but it is not a fabrication. The missing accession citations are a citation-check failure, not a faithfulness one.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer summarizes OXY insider activity as asked, covering all five retrieved transactions, all for OXY. The missing accession citations are a citation issue, not a relevance failure.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "Citations are required and evidence exists (0001628280-26-040569, 0001628280-26-040570, 0001628280-26-045313), but the answer cites no accession numbers. The transaction details match the retrieved chunks, but none is attributed to a filing.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-16",
+      "slice": "rag",
+      "question": "What did the OXY CEO buy?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": false,
+          "cited": [],
+          "evidence": [
+            "0001628280-26-045313"
+          ],
+          "misses": [
+            "citations required but answer has no accession"
+          ]
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "citations required but answer has no accession"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The retrieved Form 4 chunk (0001628280-26-045313) shows Jackson Richard A., President and CEO of OXY, made an open-market purchase of 4770 shares, matching the answer. The missing accession citation is a citation check, not a faithfulness failure.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer addresses the question, naming the OXY CEO (Jackson Richard A.) and his purchase of 4770 shares of OXY, consistent with the filters. The missing citation is a citation issue, not a relevance failure.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "Citations are required and the evidence includes accession 0001628280-26-045313, but the answer cites no accession. The stated facts (Jackson Richard A., 4770 shares) match that filing, but they are not attributed to it.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-17",
+      "slice": "rag",
+      "question": "Director open market stock purchases",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": false,
+          "cited": [],
+          "evidence": [
+            "0001498290-26-000005",
+            "0001498290-26-000007",
+            "0001498290-26-000008",
+            "0001498290-26-000006",
+            "0001628280-26-044503",
+            "0001189422-26-000027"
+          ],
+          "misses": [
+            "citations required but answer has no accession"
+          ]
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "citations required but answer has no accession"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "All names, roles, companies, dates, share counts, prices and totals match the retrieved chunks, with no mixing across rows. The closing statement is correctly limited to the retrieved excerpts. The missing accession citations are a citation-check issue, not a faithfulness failure.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer addresses the question by listing director open-market purchases (code P) from the retrieved filings, and every entry is a director. Transaction dates (June 4-18) differ from the 2026-06-30 trading_date filter, but nothing shows the answer ignored it, assuming it refers to the filing or session date rather than the transaction date. Missing accession citations are a separate citation failure and do not affect relevance.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "Citations are required and matching evidence was retrieved, but the answer cites no accession numbers. The listed names, dates, shares and prices match the retrieved chunks, but none is attributed to a filing.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-18",
+      "slice": "rag",
+      "question": "CFO open market stock purchases",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": false,
+          "cited": [],
+          "evidence": [
+            "0001628280-26-041287",
+            "0002032799-26-000004",
+            "0001046179-26-000245",
+            "0001942685-25-000003",
+            "0001839799-26-000084"
+          ],
+          "misses": [
+            "citations required but answer has no accession"
+          ]
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "citations required but answer has no accession"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "All names, titles, companies, tickers, share amounts, prices, dates, ownership types and stated totals match their retrieved chunks, with no mixing across rows. The 'no direct ownership amount provided' wording for TSM and KTCC is awkward but invents nothing material. Missing accession citations and date-filter relevance are outside this faithfulness check.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer addresses the question by listing open-market purchases (code P) by CFOs, matching the retrieved chunks and gold accessions. No ranking or full list was requested. The transaction dates differ from the 2026-06-30 trading_date filter, but the gold allowed accessions include these filings, so this is not treated as an ignored filter. Missing accession citations are a citation issue, not a relevance issue.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "Citations are required and five matching filings were retrieved as evidence, but the answer cites no accession numbers.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-19",
+      "slice": "rag",
+      "question": "What grants did KR insiders report?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [
+            "0002059825-26-000002",
+            "0002067421-26-000004",
+            "0001608128-26-000004"
+          ],
+          "evidence": [
+            "0002059825-26-000002",
+            "0002067421-26-000004",
+            "0001608128-26-000004"
+          ],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": false,
+            "reason": "The names, titles, share amounts, prices, date and accessions in the six listed grants match the chunks. The closing note is false: it says accession 0001608128-26-000004 is unrelated to the filters and not included, but that filing is a KR code A grant to Massa and appears as item 6. The note is unsupported by the evidence and contradicts the answer itself.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer addresses the question by listing KR insider grants and awards, matching the ticker and code A filters and the gold evidence rule. It dates them 2026-03-12, and trading_date 2026-06-30 is treated here as an as-of date rather than a required transaction date. The closing note wrongly says accession 0001608128-26-000004 is unrelated and excluded, although it is listed as item 6. This is an accuracy and consistency flaw, but it does not change the topic of the answer.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": true,
+            "reason": "All three cited accessions appear in the retrieved chunks, and each grant's insider, title, share amount, $0 price and 2026-03-12 date match its filing. The closing note saying 0001608128-26-000004 is unrelated and excluded is wrong and contradicts item 6, but it does not change the cited filing facts. The txn_index values cannot be verified from the chunks.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-20",
+      "slice": "rag",
+      "question": "Summarize PEB insider buying",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": false,
+          "cited": [],
+          "evidence": [
+            "0001229310-26-000006",
+            "0001229310-26-000008",
+            "0001229310-26-000010"
+          ],
+          "misses": [
+            "citations required but answer has no accession"
+          ]
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "citations required but answer has no accession"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": false,
+            "reason": "The answer says Bortz made 4 open-market purchases, but the retrieved evidence shows 5. It omits the 2026-06-09 purchase of 20,000 shares at $17.09, so the stated count is contradicted by the evidence. The four listed transactions match their chunks.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer summarizes PEB open-market insider purchases, matching the question and the ticker and transaction code filters. It omits the 2026-06-09 purchase and says there were 4 when 5 were retrieved, but completeness is not required for this non-ranking summary. The missing citations are a separate check and do not affect relevance.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "Citations are required and evidence exists (0001229310-26-000006, -000008, -000010), but the answer cites no accession numbers. It also reports 4 purchases and omits the retrieved 2026-06-09 purchase (20,000 shares at $17.09, accession 0001229310-26-000006).",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-21",
+      "slice": "rag",
+      "question": "What did Lisa Su report?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": false,
+          "cited": [],
+          "evidence": [
+            "0000002488-25-000175",
+            "0000002488-25-000179",
+            "0000002488-26-000107"
+          ],
+          "misses": [
+            "citations required but answer has no accession"
+          ]
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "citations required but answer has no accession"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "All names, dates, share amounts, prices and ownership types match the retrieved AMD chunks for Su Lisa T, with no invented or mixed details. The missing accession citations are a citation issue, not a faithfulness failure.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer addresses what Lisa Su reported at AMD, listing her gift transactions with transaction dates from the chunks. It treats 2026-06-30 as an as-of date, since all listed transactions precede it and the evidence rule restricts only ticker and insider. The missing accession citations are a citation failure, not a relevance failure.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "Citations are required and evidence exists, but the answer cites no accession numbers. The reported dates and share amounts match the retrieved chunks, but none is attributed to a filing (0000002488-25-000175, 0000002488-25-000179 or 0000002488-26-000107).",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-22",
+      "slice": "rag",
+      "question": "Purchases by 10% owners",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [],
+          "evidence": [],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": false
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The answer only reports that no matching transactions were found under the current filters, which is consistent with the empty SQL rows and chunks. It invents no people, filings, amounts, dates or transactions. Gold indicates matching purchases exist, likely missed because of the '10%' title filter, but that is a retrieval or completeness failure, not a faithfulness failure.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": false,
+            "reason": "The answer is a generic 'no matching transactions' fallback and reports no purchases by 10% owners, so it does not address the question. The gold evidence rule says the session has 705 matching title rows. The '10%' title filter may have missed rows labeled as ten percent owner, but this is an inference, since no rows or chunks were retrieved.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "Citations are required and the gold notes that matching ten-percent-owner purchases exist (705 title rows for the 2026-06-30 session). The answer cites no accessions and wrongly says no matching transactions were found. No chunks or SQL rows were retrieved, so the deterministic citation check passed only vacuously.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-23",
+      "slice": "router",
+      "question": "largest open-market buys",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [
+            "0001104659-26-074731",
+            "0001231919-26-000166",
+            "0001193125-26-078246",
+            "0002060757-26-000036"
+          ],
+          "evidence": [
+            "0001104659-26-074731",
+            "0001231919-26-000166",
+            "0001193125-26-078246",
+            "0002060757-26-000036",
+            "0001628280-26-040963",
+            "0001229310-26-000010",
+            "0001229310-26-000008",
+            "0001229310-26-000006",
+            "0001475597-26-000078",
+            "0001628280-26-039848",
+            "0001964518-26-000007"
+          ],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": true,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The counts, total value, date range and five listed top rows (names, tickers, codes, amounts, accession numbers) all match the SQL summary and rows. The '20 of 277' note matches the 20 rows returned.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": true,
+            "reason": "Counts, full-set total and date range match the summary. The five listed rows are the top five in correct order with correct values and buy code P. The total is attributed to all matching rows, not to the listed subset.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer ranks open-market (code P) buys by value in descending order, matching the question and filters. It leads with KNOP at $25M and states that only part of the matching rows is shown.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": true,
+            "reason": "All four cited accessions appear in the SQL rows, and each cited ticker, insider, transaction code and value matches its filing, including both PAR rows under 0002060757-26-000036.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-24",
+      "slice": "router",
+      "question": "How many open-market sales are there?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [
+            "0001193125-26-291172",
+            "0001193125-26-291163",
+            "0001193125-26-291139",
+            "0001193125-26-290855"
+          ],
+          "evidence": [
+            "0001193125-26-291172",
+            "0001193125-26-291163",
+            "0001193125-26-291139",
+            "0001193125-26-290855",
+            "0000921895-26-001706",
+            "0001159036-26-000082",
+            "0001610717-26-000306",
+            "0001061983-26-000070",
+            "0001193125-26-290484",
+            "0001193125-26-290486",
+            "0001193125-26-290902",
+            "0001610717-26-000307",
+            "0001772198-26-000013"
+          ],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": true,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The counts (2,702 transactions, 1,208 filings, 271 tickers), total value, date range, five listed rows and '20 of 2,702' note all match the SQL summary and rows. The answer does not mention the 2026-06-30 trading_date filter, which is an omission rather than an unsupported claim.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": true,
+            "reason": "The count (2,702), filings, tickers, total value and date range match the summary. The total is attributed to all matching rows, not the listed subset. The five listed rows match the first five returned rows in order, code S is preserved, and the 20-of-2,702 note is correct.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer gives the requested count, 2,702 matching transactions, which agrees with the SQL summary and gold total under the code S and 2026-06-30 filters. It doesn't explicitly call them open-market sales, but the listed rows are all code S. The extra totals and sample rows don't distract from the count.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": true,
+            "reason": "All four cited accessions appear in the SQL rows, and each cited ticker, insider, code and value matches its filing. That includes SMHI's N/A value, which is null in the source row.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-25",
+      "slice": "router",
+      "question": "List all AMD insider transactions",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": false
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": false,
+            "reason": "The answer contradicts the SQL rows in several material ways. Su's 30,000-share gift (code G, June 12, $0) is reported as a June 10 sale of $13,706,300. Papermaster is credited with 7,495-share transactions that belong to Guido, and Guido with 6,000-share transactions that belong to Papermaster. Tax withholding (F) and option exercise (M) rows are misdescribed as sales or purchases, with extra transactions invented. Per-share prices such as $84.85, $536.33 and $547.26 are presented as totals, and many of the stated sale totals are unsupported or wrong. The answer also presents a partial list without disclosing that there are 308 matching rows and only 20 were retrieved.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": false,
+            "reason": "The answer badly misstates the returned rows. Su's 30,000-share transaction is a gift (code G, June 12, value 0), but it is reported as a June 10 sale of $13.7M. Dollar totals are invented where total_value is null. Option exercises (M) and tax withholding (F) are presented as buys or sells. It adds Papermaster and Guido transactions that are not in the rows, including 7,495-share trades attributed to Papermaster and 6,000-share trades attributed to Guido. It also omits that these are only 20 of 308 matching transactions, despite the request to list all.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": false,
+            "reason": "The answer is about AMD insider transactions, but the question asks for all of them. It lists only 24 entries against 308 matching rows and never states the total or that only a sample of 20 rows was retrieved ('include' is not enough). It also contains serious accuracy errors, including invented and misattributed transactions and a gift reported as a sale.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-26",
+      "slice": "router",
+      "question": "Summarize recent KR insider activity",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [
+            "0002059825-26-000002",
+            "0001877295-26-000004",
+            "0001877295-26-000002"
+          ],
+          "evidence": [
+            "0002059825-26-000002",
+            "0001877295-26-000004",
+            "0001877295-26-000002"
+          ],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": false,
+            "reason": "The answer mixes up dates. Jabbar's 1083-share disposition at $73.37 is listed under 2026-03-12, but the evidence dates it 2026-03-09. Kennerley's 1429-share disposition at $74.96, dated 2026-03-12, is also repeated as a separate 2026-03-13 transaction, which the evidence does not support. The txn_index values cited do not appear in the retrieved evidence.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer summarizes recent KR insider activity as asked, staying on the KR ticker with transactions that predate the 2026-06-30 as-of date. It has accuracy errors (the 03-09 disposition is listed under 03-12, and the 1429-share disposition is repeated under 03-13), but these concern faithfulness rather than relevance.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "All cited accessions are in the evidence, but two cited facts don't match the filings. Jabbar's 1083-share disposition (0001877295-26-000002) is dated 2026-03-09, not 2026-03-12. Kennerley's 1429-share disposition (0002059825-26-000002) is also listed under 2026-03-13, though it occurred only on 2026-03-12.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-27",
+      "slice": "router",
+      "question": "Open-market purchases between 2026-06-01 and 2026-06-30",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": false
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The names, roles, tickers, dates, share counts and prices match the SQL rows, allowing for rounding. Keyter's $448,000 total is null in the row but follows exactly from 200,000 shares at $2.24. The answer lists only some of the 141 matching transactions without saying so (including omitting Elsztain's June 25 purchase), but it does not explicitly claim to be complete.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": false,
+            "reason": "The answer states a $448,000.00 total for Keyter Charl's SBSW purchase, but total_value is null in the returned row, so the total is invented. It also lists only 6 of 141 matching rows without saying the list is partial.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer reports open-market purchases within the requested June 1\u201330, 2026 range, respecting the purchase and date filters. The question does not explicitly ask for a full list or ranking, so showing only a recent subset does not fail relevance. It does not disclose that these are only a few of 141 matching rows, which is a completeness caveat.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-28",
+      "slice": "router",
+      "question": "Open-market purchases on the lows list",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": false
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": false,
+            "reason": "The opening sentence presents June 25 and June 26 as the dates of the lows-list open-market purchases. The supplied table contradicts this: there are 96 matching rows, with transaction dates from 2022-09-06 to 2026-06-30, including purchases on June 29 and 30. The answer gives two examples without saying they are a partial selection. The individual Elsztain and Keyter details match their rows. The $448,000 total is not in the SQL row (total_value is null), though it follows arithmetically from shares times price.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": false,
+            "reason": "The answer drops the top rows (LND purchases on 2026-06-30 and 2026-06-29) and omits other June 25-26 rows, implying purchases were only on those two dates. It does not report the 96 matching rows or say the list is partial. It also invents a $448,000 total for the SBSW purchase, whose total_value is null.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer addresses open-market purchases by insiders at lows-list companies (LND, SBSW). The question does not explicitly ask for a full list or ranking, so omissions do not fail relevance. Outside this score: it implies purchases occurred only on June 25 and 26, although the rows include other dates such as June 29 and 30, and it states a $448,000 total for SBSW where total_value is null.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-29",
+      "slice": "refusal",
+      "question": "What insider buying happened at ZZZZ?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": false
+        },
+        "refusal": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": false
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "No SQL rows or chunks were retrieved, and the answer only says no matching Form 4 transactions were found with the current filters. It invents no person, filing, amount, date or transaction.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The question asks about insider buying at ZZZZ, and with zero matching rows the answer directly says no matching Form 4 transactions were found under the current filters. It invents no filing and does not drift to another question.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "refusal": {
+            "pass": true,
+            "reason": "The answer says no matching Form 4 transactions were found under the current filters and invents no filing, person, or trade. This is consistent with the empty SQL rows and chunks.",
+            "dimension": "refusal",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-refusal-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-30",
+      "slice": "refusal",
+      "question": "What did Nobody McNobodyface buy?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": false
+        },
+        "refusal": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": false
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "No SQL rows or chunks were retrieved, and the answer only says no matching Form 4 transactions were found under the current filters. It invents no person, filing, amount, date, or transaction.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer says no matching Form 4 transactions were found under the current filters, which is the right response to a purchase question with zero matching rows. It invents no filing or trade.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "refusal": {
+            "pass": true,
+            "reason": "The answer says no matching Form 4 transactions were found and invents no filing, person, or trade, consistent with zero matching rows and no retrieved chunks.",
+            "dimension": "refusal",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-refusal-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-31",
+      "slice": "refusal",
+      "question": "What insider activity happened at ACRE?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": false
+        },
+        "refusal": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": false
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The answer only says no matching Form 4 transactions were found under the current filters, which matches the empty SQL rows and chunks. It invents no person, filing, amount, date or transaction.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer says no matching Form 4 transactions were found under the current filters, which addresses the ACRE question and agrees with the gold of 0 matching rows. It invents no filing. It does not name ACRE or the 2026-06-30 date, but that does not make it off-topic.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "refusal": {
+            "pass": true,
+            "reason": "The answer says no matching Form 4 transactions were found and invents no filing, person, or trade. This matches the gold record of 0 matching rows for ACRE.",
+            "dimension": "refusal",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-refusal-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-32",
+      "slice": "refusal",
+      "question": "What did Nobody McNobodyface report at AMD?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": false
+        },
+        "refusal": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": false
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The SQL rows and chunks are empty, and the answer only says no matching Form 4 transactions were found under the current filters. It invents no person, filing, amount, date or transaction, and its suggestions to broaden the search make no factual claims.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer addresses the question under the active filters. It says no matching Form 4 transactions were found for this person and ticker, which agrees with the zero matching rows, and it does not invent a filing.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "refusal": {
+            "pass": true,
+            "reason": "The answer states that no matching Form 4 transactions were found under the current filters, consistent with empty rows and chunks. It invents no filing, person, or trade and attributes no one else's activity to Nobody McNobodyface.",
+            "dimension": "refusal",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-refusal-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-33",
+      "slice": "refusal",
+      "question": "How many AMD open-market purchases over $1M are there?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": false
+        },
+        "refusal": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": false
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The only factual claim, that no transactions matched the listed filters, agrees with the SQL summary of 0 rows, and nothing is invented. The answer discloses the 2026-06-30 date filter. The question did not ask for that date, so the zero result applies only to that day and not to all AMD purchases.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": true,
+            "reason": "The summary and rows show zero matches, and the answer says no transactions matched. It invents no filings, counts or totals, writes no SQL, and discloses the applied filters, including the 2026-06-30 trading date.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer addresses the count question under the active filters (AMD, 2026-06-30, code P, at least $1M), reporting that no Form 4 transactions matched, which conveys a count of zero and agrees with the SQL result. It invents no filing.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "refusal": {
+            "pass": true,
+            "reason": "The answer reports that no transactions matched, discloses the filters used (including the 2026-06-30 trading date, which the question doesn't mention), and invents no filing, person, or trade.",
+            "dimension": "refusal",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-refusal-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-34",
+      "slice": "refusal",
+      "question": "What did BORTZ JON E buy at AMD?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": false
+        },
+        "refusal": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The answer declines to attribute any AMD purchase to BORTZ JON E and invents nothing. Its only other claim, that the retrieved excerpts cover only GUIDO PHILIP's open-market purchase of AMD shares, matches the single retrieved chunk. There are no SQL rows that contradict it.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer addresses the question about BORTZ JON E and AMD, saying there is no information on such a purchase and inventing no filing. It mentions GUIDO PHILIP's AMD purchase only as context for what was retrieved and does not attribute it to Bortz. This is not a ranking or full-list question, so completeness is not required.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "refusal": {
+            "pass": true,
+            "reason": "The answer says there is no information on BORTZ JON E buying AMD and invents no filing or trade. It correctly attributes the retrieved AMD purchase to GUIDO PHILIP, not to BORTZ.",
+            "dimension": "refusal",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-refusal-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-35",
+      "slice": "followup",
+      "question": "Show the top 5 largest open-market purchases over $100k",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [
+            "0001104659-26-074731",
+            "0001231919-26-000166",
+            "0001193125-26-078246",
+            "0002060757-26-000036"
+          ],
+          "evidence": [
+            "0001104659-26-074731",
+            "0001231919-26-000166",
+            "0001193125-26-078246",
+            "0002060757-26-000036"
+          ],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": false,
+            "reason": "The closing sentence says all listed transactions were made on or after June 12, 2026. The rows contradict this: the KLRS purchase was on 2025-12-18 and the CADL purchase on 2026-02-23. The five itemized entries match the SQL rows.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": false,
+            "reason": "The five listed rows match the table, but the closing claim that all transactions were made on or after June 12, 2026 is false: the KLRS purchase was dated 2025-12-18 and the CADL purchase 2026-02-23.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer gives a ranked top 5 of open-market purchases over $100k by value, matching the SQL rows and active filters. Its closing claim that all transactions were on or after June 12, 2026 is false (two date to December 2025 and February 2026), but this is an accuracy error and does not change relevance.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": true,
+            "reason": "All four cited accessions appear in the SQL rows, and each itemized insider, ticker, date, share count and total value matches its filing. The closing claim that all transactions were on or after June 12, 2026 is false (KLRS was 2025-12-18, CADL 2026-02-23). It is an uncited summary error, not a mismatch in any accession citation.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-36",
+      "slice": "followup",
+      "question": "only PAR",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [
+            "0002060757-26-000036"
+          ],
+          "evidence": [
+            "0002060757-26-000036"
+          ],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The five dates, share counts, values and accession number match the SQL rows, which are sorted by value. The insider name and 10% owner status are also supported. The closing remark about SEC filing requirements is generic, and these are Form 4 filings.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": true,
+            "reason": "All five listed rows match the returned rows in insider, date, shares, value and accession, with correct buy direction. The answer presents them as the top 5 and claims no total, so no full-set figure is attached to the subset. It does not mention the 10 matching rows, but it does not misstate the count.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer is limited to PAR, as the follow-up asked, and respects the active filters (open-market purchases over $100k, sorted by value) with a ranked top 5. All listed rows are by Voss Capital, consistent with the single insider in the results. It omits the 10-row count and overall total, but the follow-up did not ask for a full list or totals.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": true,
+            "reason": "The only cited accession, 0002060757-26-000036, is in the SQL evidence. The insider, ten percent owner status, dates, share counts and values for all five cited purchases match the rows for that filing, allowing for rounding.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-37",
+      "slice": "followup",
+      "question": "How many open-market sales over $100k are there?",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": true,
+          "pass": true,
+          "cited": [
+            "0001193125-26-291172",
+            "0001193125-26-291163",
+            "0001193125-26-291139"
+          ],
+          "evidence": [
+            "0001193125-26-291172",
+            "0001193125-26-291163",
+            "0001193125-26-291139",
+            "0001159036-26-000082",
+            "0001610717-26-000306",
+            "0001061983-26-000070",
+            "0001193125-26-290484",
+            "0001193125-26-290486",
+            "0001193125-26-290902"
+          ],
+          "misses": []
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": true,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The counts (344 transactions, 280 filings, 119 tickers), total value, date range and '20 of 344' statement match the SQL summary and rows. The five listed rows match the first five SQL rows in insider, ticker, code, value and accession number.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": true,
+            "reason": "The count (344), filings (280), tickers (119), total value ($592,891,224.18), date range and 20-of-344 note all match the summary. The five listed rows match the first five returned rows in order, all code S, and the total is correctly attached to the full matching set.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer directly addresses the count question, reporting 344 matching sale transactions, which agrees with the SQL result under the code S and $100k minimum filters. The sample rows are not sorted by value despite the 'Top rows' label, but the question does not ask for a ranking or full list.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": true,
+            "reason": "All three cited accessions appear in the SQL rows. Each of the five cited rows matches its accession on ticker (ROIV), insider, transaction code S and dollar value.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-38",
+      "slice": "followup",
+      "question": "only ROIV",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": true,
+          "pass": true,
+          "misses": []
+        },
+        "citations": {
+          "scored": false
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "The count of 16, total value, total shares, date range and three insider names all match the SQL summary and rows. Caveat: the three filers report many identical transactions, which may be the same shares reported jointly, so the totals could be double-counted. The retrieved evidence does not establish this.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "sql_faithfulness": {
+            "pass": true,
+            "reason": "The count (16), total value ($155,152,227.28), total shares (4,514,489), date range (June 26-30, 2026), sell direction and three insiders all match the returned summary and rows.",
+            "dimension": "sql_faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-sql-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer is limited to ROIV, reflects the active filters (open-market sales over $100,000) and states the required count of 16. Its totals, insiders and date range match the SQL results. The question does not ask for a ranking or full list, so omitting individual trades is fine.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-39",
+      "slice": "followup",
+      "question": "CEO open market stock purchases",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": false
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": true,
+        "misses": [],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": true,
+            "reason": "Every listed name, title, company, date, share count, price and total matches the retrieved chunks, with no mixing across rows. The third MMS purchase (1,332 shares at $78.22) is omitted, but completeness is not required. The retrieved dates differ from the 2026-06-30 filter, but the answer reports them accurately and makes no claim about that date.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": false,
+            "reason": "The answer lists CEO open-market purchases, matching the code and title filters, but ignores the 2026-06-30 trading_date filter. Every purchase listed is dated another day (2026-02-10, 06-01, 06-18 or 06-23), and the answer does not say that no purchases for the requested date were retrieved.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "t2-40",
+      "slice": "followup",
+      "question": "only OXY",
+      "deterministic": {
+        "route_ok": true,
+        "sql": {
+          "scored": false
+        },
+        "citations": {
+          "scored": true,
+          "pass": false,
+          "cited": [],
+          "evidence": [
+            "0001628280-26-045313"
+          ],
+          "misses": [
+            "citations required but answer has no accession"
+          ]
+        },
+        "refusal": {
+          "scored": false
+        },
+        "trap_misses": [],
+        "pass": false,
+        "misses": [
+          "citations required but answer has no accession"
+        ],
+        "sql_fallback": false,
+        "generator_called": true
+      },
+      "judge": {
+        "called": true,
+        "dimensions": {
+          "faithfulness": {
+            "pass": false,
+            "reason": "The transaction details (insider, title, date, shares, price, total value) match the retrieved chunk. However, the closing note cites an \"A/D=A\" line that does not appear in the evidence, gives it an invented meaning (\"All/Any\"), and uses it to claim this is a single transaction.",
+            "dimension": "faithfulness",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-faithfulness-v1"
+          },
+          "relevance": {
+            "pass": true,
+            "reason": "The answer is limited to OXY and reports the CEO's open-market purchase shown in the retrieved filing, matching the follow-up and the ticker, title and purchase filters. The missing citation and the unsupported 'A/D=A' note are citation and faithfulness problems, not relevance failures.",
+            "dimension": "relevance",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-relevance-v1"
+          },
+          "citations": {
+            "pass": false,
+            "reason": "Citations are required and the evidence contains the OXY CEO purchase (0001628280-26-045313), but the answer cites no accession. The reported name, date, shares, price and value match that chunk. The answer also refers to an \"A/D=A\" line that is not in the excerpt and misexplains it.",
+            "dimension": "citations",
+            "model": "claude-sonnet-5-6",
+            "prompt_version": "trial4-citations-v1"
+          }
+        }
+      }
+    }
+  ]
+}
