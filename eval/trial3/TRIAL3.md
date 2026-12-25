@@ -123,4 +123,4 @@ These three fails were already listed as V1 risks in Trial 2.
 
 ## Next
 
-Trial 4: generation evals. Score faithfulness, answer relevance, citation correctness, and refusal quality on the delivered answer. Keep SQL numeric checks above a judge. Use a judge that is not `llama3.2`.
+Trial 4: generation evals. Score faithfulness, answer relevance, citation correctness, and refusal quality on the delivered answer. Keep SQL numeric checks above a judge. Use Claude, not `llama3.2`. Lock that V1 generation scorecard before LangSmith or LangChain work.

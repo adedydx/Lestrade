@@ -60,4 +60,4 @@ Buy counts were unchanged. Top sale accessions were unchanged: CNXC `0001193125-
 
 ## Next
 
-Trial 3: component evals for router, SQL, and retrieval, using this gold set.
+This gold set remains the V1 control. Later LangSmith evals and the LangChain agent comparison should reuse these 40 cases.
